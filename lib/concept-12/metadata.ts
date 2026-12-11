@@ -31,7 +31,7 @@ export function conceptSchema(page: PageData) {
   const url = canonicalURL(page.route);
   const meta = conceptMetadata(page);
   const graph: Record<string, unknown>[] = [
-    {"@type":"WebPage", "@id":url+"#webpage", url, name:meta.title, description:meta.description, isPartOf:{"@id":siteOrigin+"/#website"}, inLanguage:"en-GB", about:{"@id":organisation}}
+    {"@type":page.route==="/contact/"?"ContactPage":page.route==="/our-studio/"?"AboutPage":"WebPage", "@id":url+"#webpage", url, name:meta.title, description:meta.description, primaryImageOfPage:{"@type":"ImageObject",url:meta.openGraph.images[0].url}, isPartOf:{"@id":siteOrigin+"/#website"}, inLanguage:"en-GB", about:{"@id":organisation}}
   ];
   if (url !== siteOrigin + "/") {
     const items = [{"@type":"ListItem",position:1,name:"Home",item:siteOrigin+"/"}];
@@ -39,8 +39,8 @@ export function conceptSchema(page: PageData) {
     items.push({"@type":"ListItem",position:items.length+1,name:page.title,item:url});
     graph.push({"@type":"BreadcrumbList","@id":url+"#breadcrumbs",itemListElement:items});
   }
-  if(services[page.route]) graph.push({"@type":"Service","@id":url+"#service",name:services[page.route],serviceType:services[page.route],description:meta.description,url,provider:{"@id":organisation},areaServed:{"@type":"Country",name:"South Africa"}});
-  if(page.route.startsWith("/work/")) graph.push({"@type":"CreativeWork","@id":url+"#project",name:page.title,description:meta.description,url,image:meta.openGraph.images[0].url,creator:{"@id":organisation}});
+  if(services[page.route]) graph.push({"@type":"Service","@id":url+"#service",name:services[page.route],serviceType:services[page.route],description:meta.description,url,provider:{"@id":organisation},mainEntityOfPage:{"@id":url+"#webpage"},areaServed:{"@type":"Country",name:"South Africa"}});
+  if(page.route.startsWith("/work/")) graph.push({"@type":"CreativeWork","@id":url+"#project",name:page.title,description:meta.description,url,image:meta.openGraph.images[0].url,creator:{"@id":organisation},mainEntityOfPage:{"@id":url+"#webpage"}});
   return {"@context":"https://schema.org","@graph":graph};
 }
 export function jsonLd(value: unknown) {
