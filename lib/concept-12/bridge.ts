@@ -819,6 +819,9 @@ export function bindConcept(
     g.header.buttonHref !== defaultGlobals.header.buttonHref
   )
     link(".header-cta", g.header.buttonLabel, g.header.buttonHref);
-  applyReplacementMedia(host, key);
-  refineHeadingPeriods(host);
+  // Reprocess only the bound scene; other pages are handled when activated.
+  const viewName=key.startsWith('case-')?'case-study':['events','creative','digital','production'].includes(key)?'service':key;
+  const view=host.querySelector<HTMLElement>('.view[data-view="'+viewName+'"]');
+  applyReplacementMedia(view||host,key);
+  refineHeadingPeriods(view||host);
 }
