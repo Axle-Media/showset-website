@@ -1,0 +1,94 @@
+// Public Railway release checks; does not send enquiries or alter site content.
+const { chromium, webkit, devices } = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const pages=Object.values(require('../content/pages.json'));
+const base=process.env.SHOWSET_BASE_URL||'http://127.0.0.1:3000';
+const output='qa-results/railway-public';
+fs.mkdirSync(output,{recursive:true});
+const results=[];
+const routes=[...pages.map(p=>p.route),'/privacy-policy/','/terms-and-conditions/'];
+const cases=[
+ {name:'desktop-chromium',browser:chromium,config:{viewport:{width:1440,height:900}}},
+ {name:'mobile-webkit',browser:webkit,config:{...devices['iPhone 13']}},
+];
+async function inspect(browser,profile,route){
+ const context=await browser.newContext({...profile.config,reducedMotion:'reduce'});
+ await context.addInitScript(()=>{
+  window.__showsetVitals={lcp:0,cls:0,longTasks:0};
+  for(const type of ['largest-contentful-paint','layout-shift','longtask']){
+   try{new PerformanceObserver(list=>{for(const e of list.getEntries()){
+    if(type==='largest-contentful-paint')window.__showsetVitals.lcp=e.startTime;
+    else if(type==='layout-shift'&&!e.hadRecentInput)window.__showsetVitals.cls+=e.value;
+    else if(type==='longtask')window.__showsetVitals.longTasks++;
+   }}).observe({type,buffered:true})}catch{}
+  }
+ });
+ const page=await context.newPage(),errors=[],failed=[];
+ page.on('pageerror',e=>errors.push(String(e)));
+ page.on('console',m=>{if(m.type()==='error'&&/SHOWSET .*failed|SHOWSET .*disabled/.test(m.text()))errors.push(m.text())});
+ page.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400)failed.push({url:r.url(),status:r.status()})});
+ const result={profile:profile.name,route,checks:[],errors,failed};
+ const check=(name,pass,detail)=>result.checks.push({name,pass:!!pass,detail});
+ try{
+  const response=await page.goto(base+route,{waitUntil:'load',timeout:30000});
+  check('HTTP 200',response?.status()===200,response?.status());
+  const legal=route==='/privacy-policy/'||route==='/terms-and-conditions/';
+  if(!legal)await page.locator('.concept-12-root[data-concept-ready="true"]').waitFor({timeout:12000});
+  await page.evaluate(()=>document.fonts?.ready);
+  await page.waitForTimeout(350);
+  const expected='https://showset.co.za'+(route==='/services/'?'/':route);
+  const details=await page.evaluate(()=>{
+   const current=document.querySelector('.view.is-current')||document.body;
+   const visibleImages=[...current.querySelectorAll('img')].filter(i=>{const r=i.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight});
+   const nav=performance.getEntriesByType('navigation')[0];
+   return {
+    title:document.title,canonical:document.querySelector('link[rel="canonical"]')?.href,
+    og:document.querySelector('meta[property="og:title"]')?.content,
+    schema:[...document.querySelectorAll('script[type="application/ld+json"]')].map(s=>JSON.parse(s.textContent)),
+    visibleHeadings:[...current.querySelectorAll('h1')].filter(h=>h.getClientRects().length).length,
+    width:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth,
+    brokenVisibleImages:visibleImages.filter(i=>i.complete&&!i.naturalWidth).map(i=>i.currentSrc||i.src),
+    vitals:window.__showsetVitals,ttfb:nav?.responseStart,dcl:nav?.domContentLoadedEventEnd,
+    resourceTransferBytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.transferSize,0)
+   }
+  });
+  check('canonical',details.canonical===expected,details.canonical);
+  check('title and social metadata',!!details.title&&!!details.og);
+  check('valid structured data',details.schema.length>=1);
+  check('visible primary heading',details.visibleHeadings>=1,details.visibleHeadings);
+  check('no horizontal document overflow',details.width<=details.viewport+2,{width:details.width,viewport:details.viewport});
+  check('no broken visible images',!details.brokenVisibleImages.length,details.brokenVisibleImages);
+  result.metrics={...details.vitals,ttfb:details.ttfb,dcl:details.dcl,resourceTransferBytes:details.resourceTransferBytes};
+  if(route==='/'||route==='/events-experiences/'||route==='/our-studio/'){
+   await page.screenshot({path:output+'/'+profile.name+'-'+(route==='/'?'home':route.replace(/\//g,''))+'.png',animations:'disabled'});
+  }
+  if(route==='/'){
+   // Check native in-page route transition and its synchronized metadata.
+   const link=page.locator('.view.is-current a[href="/our-work/"]').first();
+   if(await link.count()){
+    await link.scrollIntoViewIfNeeded();
+    await link.click();
+    await page.waitForFunction(()=>location.pathname==='/our-work/'&&document.querySelector('.view.is-current')?.dataset.view==='work',{timeout:12000});
+    check('client navigation canonical',await page.locator('link[rel="canonical"]').getAttribute('href')==='https://showset.co.za/our-work/');
+    await page.goBack();
+    await page.waitForFunction(()=>location.pathname==='/'&&document.querySelector('.view.is-current')?.dataset.view==='home',{timeout:12000});
+    check('back navigation',true);
+   }
+  }
+ }catch(e){result.checks.push({name:'browser execution',pass:false,detail:String(e)})}
+ check('no browser exceptions',errors.length===0,errors);
+ check('no failed local asset requests',failed.length===0,failed);
+ await context.close();
+ return result;
+}
+(async()=>{
+ for(const profile of cases){
+  const browser=await profile.browser.launch({headless:true});
+  try{for(const route of routes){const result=await inspect(browser,profile,route);results.push(result);console.log(JSON.stringify(result))}}
+  finally{await browser.close()}
+ }
+ const checks=results.flatMap(r=>r.checks);
+ fs.writeFileSync(output+'/report.json',JSON.stringify({base,results,passed:checks.filter(c=>c.pass).length,total:checks.length},null,2));
+ assert(checks.every(c=>c.pass),'Public browser acceptance failures: '+checks.filter(c=>!c.pass).length);
+})().catch(error=>{console.error(error);process.exitCode=1});
