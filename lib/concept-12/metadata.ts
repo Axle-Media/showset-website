@@ -1,9 +1,62 @@
 import type { PageData } from "@/lib/types";
-/** Shared authored metadata for static HTML and the original in-page route transition. */
+export const siteOrigin = "https://showset.co.za";
+const organisation = siteOrigin + "/#organisation";
+export const siteDescription = "SHOWSET is a Cape Town events and creative agency bringing event management, branding, digital marketing and production together.";
+export function canonicalURL(route: string) {
+  return siteOrigin + (route === "/services/" ? "/" : route);
+}
+const safeImage = (value?: string) => value?.startsWith("/") && !value.startsWith("//") ? siteOrigin + value : siteOrigin + "/media/showset/01-home-hero.webp";
+export function pageMetadata(title: string, description: string, route: string, image?: string) {
+  const url = canonicalURL(route);
+  const photo = safeImage(image);
+  return {
+    title, description, alternates: { canonical: url },
+    openGraph: { type: "website" as const, title, description, url, siteName: "SHOWSET", locale: "en_ZA", images: [{url: photo, alt: title}] },
+    twitter: { card: "summary_large_image" as const, title, description, images: [photo] },
+  };
+}
 export function conceptMetadata(page: PageData) {
   const label = page.seo.title || page.title;
-  return {
-    title: label.includes("SHOWSET") ? label : `${label} | SHOWSET`,
-    description: page.seo.description || page.sections[0]?.body || "SHOWSET events and creative agency.",
+  return pageMetadata(label.includes("SHOWSET") ? label : label + " | SHOWSET",
+    page.seo.description || page.sections[0]?.body || siteDescription, page.route,
+    page.caseExperience?.openingImage || page.sections[0]?.image);
+}
+const services: Record<string, string> = {
+  "/events-experiences/": "Events & Experiences",
+  "/creative-design/": "Creative & Design",
+  "/digital-marketing/": "Digital & Marketing",
+  "/content-production/": "Content & Production",
+};
+export function conceptSchema(page: PageData) {
+  const url = canonicalURL(page.route);
+  const meta = conceptMetadata(page);
+  const graph: Record<string, unknown>[] = [
+    {"@type":"WebPage", "@id":url+"#webpage", url, name:meta.title, description:meta.description, isPartOf:{"@id":siteOrigin+"/#website"}, inLanguage:"en-GB", about:{"@id":organisation}}
+  ];
+  if (url !== siteOrigin + "/") {
+    const items = [{"@type":"ListItem",position:1,name:"Home",item:siteOrigin+"/"}];
+    if(page.route.startsWith("/work/")) items.push({"@type":"ListItem",position:2,name:"Our Work",item:siteOrigin+"/our-work/"});
+    items.push({"@type":"ListItem",position:items.length+1,name:page.title,item:url});
+    graph.push({"@type":"BreadcrumbList","@id":url+"#breadcrumbs",itemListElement:items});
+  }
+  if(services[page.route]) graph.push({"@type":"Service","@id":url+"#service",name:services[page.route],serviceType:services[page.route],description:meta.description,url,provider:{"@id":organisation},areaServed:{"@type":"Country",name:"South Africa"}});
+  if(page.route.startsWith("/work/")) graph.push({"@type":"CreativeWork","@id":url+"#project",name:page.title,description:meta.description,url,image:meta.openGraph.images[0].url,creator:{"@id":organisation}});
+  return {"@context":"https://schema.org","@graph":graph};
+}
+export function jsonLd(value: unknown) {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
+}
+export function syncConceptMetadata(meta: ReturnType<typeof conceptMetadata> & {schema?: ReturnType<typeof conceptSchema>}) {
+  const set = (attribute: string, key: string, value: string) => {
+    const node = document.head.querySelector<HTMLMetaElement>('meta['+attribute+'="'+key+'"]') || document.createElement("meta");
+    node.setAttribute(attribute,key); node.content=value;
+    if(!node.isConnected) document.head.append(node);
   };
+  const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]') || document.createElement("link");
+  canonical.rel="canonical"; canonical.href=meta.alternates.canonical;
+  if(!canonical.isConnected) document.head.append(canonical);
+  for(const [key,value] of Object.entries({title:meta.title,description:meta.description,url:meta.openGraph.url,image:meta.openGraph.images[0].url,"image:alt":meta.title})) set("property","og:"+key,value);
+  for(const [key,value] of Object.entries({card:meta.twitter.card,title:meta.title,description:meta.description,image:meta.twitter.images[0]})) set("name","twitter:"+key,value);
+  const schema=document.getElementById("showset-page-schema");
+  if(schema && meta.schema) schema.textContent=jsonLd(meta.schema);
 }
