@@ -134,14 +134,39 @@ export function SiteLayout({
     let dispose: ReturnType<typeof mountConcept> | null = null;
     let stopArrowWatch: (() => void) | null = null;
     try {
-      host.innerHTML = markup;
+      const initialKey=keyForRoute(page.route)||"home";
+      if(editor){
+        host.innerHTML=markup;
+      } else {
+        // Parse the route catalogue in an inert template. Hidden scene images
+        // must not compete with the server-rendered hero for network bandwidth.
+        const template=document.createElement("template");
+        template.innerHTML=markup;
+        const activeView=initialKey.startsWith("case-")?"case-study":
+          ["events","creative","digital","production"].includes(initialKey)?"service":initialKey;
+        template.content.querySelectorAll<HTMLElement>(".view").forEach(view=>{
+          const active=view.dataset.view===activeView;
+          view.classList.toggle("is-current",active);
+          view.toggleAttribute("hidden",!active);
+          view.toggleAttribute("inert",!active);
+          if(active)view.removeAttribute("aria-hidden");
+          else {
+            view.setAttribute("aria-hidden","true");
+            view.querySelectorAll<HTMLImageElement>("img").forEach(image=>{
+              image.loading="lazy";
+              image.removeAttribute("fetchpriority");
+            });
+          }
+        });
+        host.replaceChildren(template.content);
+      }
       bindConcept(host, "home", {
         catalog: { ...catalog, [page.slug]: page },
         g,
         editor,
       });
-      if (keyForRoute(page.route) && keyForRoute(page.route) !== "home")
-        bindConcept(host, keyForRoute(page.route), {
+      if (initialKey !== "home")
+        bindConcept(host, initialKey, {
           catalog: { ...catalog, [page.slug]: page },
           g,
           editor,
