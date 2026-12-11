@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   title: "SHOWSET | Events & Creative Agency",
   description:
     "Events, creative design, digital experiences and production in one connected agency. We think, design, plan and make ideas happen.",
-  robots: { index: true, follow: true },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
 };
 export const viewport: Viewport = {
   width: "device-width",
@@ -63,7 +63,7 @@ export default function RootLayout({
       </head>
 
       <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd({"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":siteOrigin+"/#organisation",name:"SHOWSET",url:siteOrigin,description:siteDescription,logo:siteOrigin+"/brand/approved-wordmark.png",email:globals.footer.contact.email,telephone:globals.footer.contact.phone,address:{"@type":"PostalAddress",addressLocality:"Cape Town",addressCountry:"ZA"},sameAs:Object.values(globals.footer.socials)},{"@type":"WebSite","@id":siteOrigin+"/#website",name:"SHOWSET",url:siteOrigin,publisher:{"@id":siteOrigin+"/#organisation"},inLanguage:"en-GB"}]})}} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd({"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":siteOrigin+"/#organisation",name:"SHOWSET",url:siteOrigin,description:siteDescription,logo:siteOrigin+"/brand/approved-wordmark.png",email:globals.footer.contact.email,telephone:globals.footer.contact.phone,areaServed:[{"@type":"City",name:"Cape Town"},{"@type":"Country",name:"South Africa"}],contactPoint:{"@type":"ContactPoint",contactType:"customer enquiries",email:globals.footer.contact.email,telephone:globals.footer.contact.phone,availableLanguage:"English"},sameAs:Object.values(globals.footer.socials)},{"@type":"WebSite","@id":siteOrigin+"/#website",name:"SHOWSET",url:siteOrigin,publisher:{"@id":siteOrigin+"/#organisation"},inLanguage:"en-GB"}]})}} />
         <noscript><style>{`.soft-rise{opacity:1!important;transform:none!important}.wipe-line>span{clip-path:none!important;opacity:1!important;animation:none!important}.wipe-line:after{display:none!important}.hero-foreground{opacity:1!important;translate:none}.hero-second{display:none!important}.hero-nojs-scene{position:relative;padding:60px var(--gutter)}.film-track,.film-stage{height:auto;min-height:0}.film-stage{position:relative;padding:100px 0}.film-story-inner{position:relative;inset:auto;padding:0 var(--gutter)}.film-steps{min-height:0}.film-step{position:relative;inset:auto;opacity:1;transform:none;margin-bottom:50px}.dot-core{clip-path:circle(150vmax at 50% 50%)!important}.dot-words{opacity:1!important;transform:none!important}.case-rail{transform:none!important}`}</style></noscript>
         {children}
       </body>
