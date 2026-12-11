@@ -59,6 +59,8 @@ jobs:
             assert.equal((await fetch(base+route)).status,404,route);
           }
           console.log("Release, sitemap and private editor checks passed");'
+      - name: Validate contact API without sending real email
+        run: node qa/contact-api.cjs
       - name: Install browser QA dependencies
         run: |
           npm install --no-save --no-package-lock playwright
