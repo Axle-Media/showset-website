@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/concept-12/metadata";
 import LegalPageShell from "@/components/LegalPageShell";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions | SHOWSET",
-  description: "Terms governing access to and use of the SHOWSET website, its content, enquiries and external links.",
-};
+export const metadata: Metadata = pageMetadata("Terms & Conditions | SHOWSET", "Terms governing access to and use of the SHOWSET website, its content, enquiries and external links.", "/terms-and-conditions/");
 
 export default function TermsAndConditionsPage() {
   return (
