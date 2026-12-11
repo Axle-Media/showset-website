@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/concept-12/metadata";
 import LegalPageShell from "@/components/LegalPageShell";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | SHOWSET",
-  description: "How SHOWSET collects, uses, protects and manages personal information, including your rights under South Africa's POPIA.",
-};
+export const metadata: Metadata = pageMetadata("Privacy Policy | SHOWSET", "How SHOWSET collects, uses, protects and manages personal information, including your rights under South Africa's POPIA.", "/privacy-policy/");
 
 export default function PrivacyPolicyPage() {
   return (
