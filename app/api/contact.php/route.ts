@@ -6,6 +6,7 @@ const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollo
 const respond = (status: number, code: string, ok = false) => NextResponse.json({ ok, code }, { status, headers });
 const buckets = new Map<string, { start: number; count: number }>();
 const hour = 3600000;
+const maxBodyBytes = 32768;
 function permit(key: string, limit: number) {
   const now = Date.now();
   for (const [k, v] of buckets) if (now - v.start >= hour) buckets.delete(k);
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
   if (process.env.RAILWAY_PUBLIC_DOMAIN) origins.add('https://' + process.env.RAILWAY_PUBLIC_DOMAIN);
   if (!origins.has(request.headers.get('origin') || '')) return respond(403, 'invalid_origin');
   if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') return respond(415, 'invalid_content_type');
-  if (Number(request.headers.get('content-length') || 0) > 16000 || !request.body) return respond(413, 'invalid_payload_size');
+  if (Number(request.headers.get('content-length') || 0) > maxBodyBytes || !request.body) return respond(413, 'invalid_payload_size');
   let data: Record<string, unknown>;
   try {
     const reader = request.body.getReader();
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest) {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > 16000) { await reader.cancel(); return respond(413, 'invalid_payload_size'); }
+      if (size > maxBodyBytes) { await reader.cancel(); return respond(413, 'invalid_payload_size'); }
       raw += decoder.decode(value, { stream: true });
     }
     raw += decoder.decode();
@@ -42,20 +43,22 @@ export async function POST(request: NextRequest) {
   const fields: Record<string,string> = {};
   for (const [key, limit] of Object.entries(limits)) {
     const value = data[key] ?? '';
-    if (typeof value !== 'string' || Buffer.byteLength(value.trim()) > limit) return respond(422, 'invalid_field');
+    if (typeof value !== 'string' || value.trim().length > limit) return respond(422, 'invalid_field');
     fields[key] = value.trim();
   }
   if (fields.website) return respond(200, 'filtered');
   if (fields.name.length < 2 || fields.message.length < 3 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email) ||
       /[\x00-\x1f\x7f]/.test(fields.name + fields.email + fields.company + fields.type + fields.date + fields.budget)) return respond(422, 'validation_failed');
+  const rawIdempotencyKey=request.headers.get('idempotency-key')||'';
+  const idempotencyKey=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(rawIdempotencyKey)?rawIdempotencyKey:'';
   const key = process.env.RESEND_API_KEY;
   if (!key) return respond(503, 'mail_transport_unconfigured');
   const ip = request.headers.get('x-real-ip') || request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'unknown';
-  if (!permit('global', 60) || !permit('ip:' + ip, 6)) return respond(429, 'rate_limited');
+  if (!permit('ip:' + ip, 6) || !permit('global', 60)) return respond(429, 'rate_limited');
   const body = ['New enquiry submitted through the SHOWSET website', '', 'Name: ' + fields.name, 'Email: ' + fields.email, 'Company / organisation: ' + fields.company, 'What we are making: ' + fields.type, 'Event or launch date: ' + fields.date, 'Rough budget: ' + fields.budget, '', 'The idea:', fields.message, '', 'Submitted through showset.co.za/contact/'].join('\n');
   try {
     const result = await fetch('https://api.resend.com/emails', {
-      method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', ...(idempotencyKey?{'Idempotency-Key':'showset-contact/'+idempotencyKey}:{}) },
       body: JSON.stringify({ from: 'SHOWSET Website <no-reply@showset.co.za>', to: ['hello@showset.co.za'], reply_to: fields.email, subject: 'New SHOWSET website enquiry', text: body }),
       signal: AbortSignal.timeout(12000)
     });
