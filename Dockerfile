@@ -6,6 +6,7 @@ ENV NEXT_PUBLIC_SHOWSET_CONTACT_ENDPOINT=/api/contact.php
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+RUN node scripts/generate-responsive-media.mjs
 RUN npm run check && npm run lint:source && npm run check:seo
 # Public website only: do not ship the unfinished local editor.
 RUN rm -rf app/studio app/studio-preview public/local-studio-backup.html
