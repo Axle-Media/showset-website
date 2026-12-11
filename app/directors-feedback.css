@@ -189,3 +189,27 @@
     padding-block:clamp(64px,10vw,86px);
   }
 }
+
+/* Homepage featured case studies: centre both headline lines across the
+   card's content area and cap the preview copy at four visible lines.
+   Full project copy and the existing link alignment remain unchanged. */
+.concept-12-root #main #portfolio-section .case-story > h3 {
+  align-self:stretch;
+  width:100%;
+  min-width:0;
+  text-align:center!important;
+}
+.concept-12-root #main #portfolio-section .case-story > h3 > .case-title-line {
+  width:100%;
+  margin-inline:auto;
+  text-align:center!important;
+}
+.concept-12-root #main #portfolio-section .case-story > p:not([hidden]) {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:4;
+  line-clamp:4;
+  overflow:hidden;
+  min-width:0;
+  flex-shrink:0;
+}
