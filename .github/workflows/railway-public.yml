@@ -1,0 +1,86 @@
+name: SHOWSET Railway public acceptance
+
+on:
+  push:
+    branches: [deploy/railway-node]
+    paths:
+      - '.github/workflows/railway-public.yml'
+      - 'qa/railway-public.cjs'
+      - 'lib/**'
+      - 'components/**'
+      - 'app/**'
+      - 'content/**'
+      - 'Dockerfile'
+      - 'scripts/**'
+      - 'next.config.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: showset-railway-public-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SHOWSET_BASE_URL: http://127.0.0.1:3000
+      SHOWSET_PLAYWRIGHT_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact Railway release container
+        run: docker build --build-arg RAILWAY_GIT_COMMIT_SHA="${GITHUB_SHA}" -t showset-qa .
+      - name: Start public-only release
+        run: |
+          docker run -d --name showset-qa -p 127.0.0.1:3000:3000 -e PORT=3000 showset-qa
+          for attempt in $(seq 1 45); do
+            if curl --fail --silent "$SHOWSET_BASE_URL/" >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          docker logs showset-qa
+          exit 1
+      - name: Verify release, sitemap and private editor exclusion
+        run: |
+          node --input-type=module -e '
+          import assert from "node:assert/strict";
+          const base=process.env.SHOWSET_BASE_URL;
+          const release=await (await fetch(base+"/release.json/")).json();
+          assert.equal(release.commit,process.env.GITHUB_SHA);
+          const sitemap=await (await fetch(base+"/sitemap.xml")).text();
+          assert(sitemap.includes("https://showset.co.za/"));
+          assert(!sitemap.includes("/services/"));
+          for(const route of ["/studio/","/studio-preview/","/local-studio-backup.html"]){
+            assert.equal((await fetch(base+route)).status,404,route);
+          }
+          console.log("Release, sitemap and private editor checks passed");'
+      - name: Install browser QA dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium webkit
+      - name: Public route, metadata and performance checks
+        run: node qa/railway-public.cjs
+      - name: Existing homepage and navigation motion regression checks
+        if: always()
+        run: |
+          qa_status=0
+          node qa/home-work-carousel.cjs || qa_status=1
+          node qa/carousel-playback.cjs || qa_status=1
+          node qa/homepage-motion-parity.cjs || qa_status=1
+          node qa/instant-route-top.cjs || qa_status=1
+          exit "$qa_status"
+      - name: Store browser measurements and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: showset-railway-public-qa
+          path: qa-results/
+          if-no-files-found: warn
+      - name: Container diagnostics
+        if: always()
+        run: docker logs showset-qa || true
