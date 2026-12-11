@@ -52,6 +52,7 @@ export function SiteLayout({
     const {page,g,catalog,editor,reduced}=context;
     return {
       route: keyForRoute(page.route),
+      initialBound: !editor,
       casePaths: Object.fromEntries(Object.values({...catalog,[page.slug]:page}).filter(p=>p.route.startsWith("/work/")).map(p=>[keyForRoute(p.route),p.route])),
       getMetadata: (key: string) => {
         const pages = { ...catalog, [page.slug]: page };
@@ -153,6 +154,7 @@ export function SiteLayout({
           else {
             view.setAttribute("aria-hidden","true");
             view.querySelectorAll<HTMLImageElement>("img").forEach(image=>{
+              if(image.getAttribute('fetchpriority')==='high')image.dataset.showsetHeroPriority='true';
               image.loading="lazy";
               image.removeAttribute("fetchpriority");
             });
