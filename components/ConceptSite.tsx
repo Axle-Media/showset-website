@@ -7,7 +7,7 @@ import { apiEndpoint, defaultPages } from "@/lib/data";
 import markup from "@/lib/concept-12/markup.json";
 import { mountConcept } from "@/lib/concept-12/runtime";
 import { bindConcept, keyForRoute } from "@/lib/concept-12/bridge";
-import { conceptMetadata } from "@/lib/concept-12/metadata";
+import { conceptMetadata, conceptSchema, jsonLd, syncConceptMetadata } from "@/lib/concept-12/metadata";
 import { patchConcept } from "@/lib/concept-12/patch";
 import { replaceUpRightArrows, watchUpRightArrows } from "@/lib/concept-12/up-right-arrows";
 import { safeHref } from "@/lib/safe";
@@ -57,8 +57,9 @@ export function SiteLayout({
         const pages = { ...catalog, [page.slug]: page };
         const entry = Object.values(pages).find(p => keyForRoute(p.route) === key && p.route === location.pathname)
           || Object.values(pages).find(p => keyForRoute(p.route) === key);
-        return entry ? conceptMetadata(entry) : undefined;
+        return entry ? {...conceptMetadata(entry), schema:conceptSchema(entry)} : undefined;
       },
+      syncMetadata: editor ? undefined : syncConceptMetadata,
       editor: !!editor,
       staticMotion: !g.motion.enabled || reduced || !!editor,
       heroScale: Math.max(1, Math.min(3, g.motion.heroScale)),
@@ -290,6 +291,8 @@ export default function SiteShell({
     return () => controller.abort();
   }, [editor, initialPage.slug]);
   return (
+    <>
+    {!editor && <script id="showset-page-schema" type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(conceptSchema(initialPage))}} />}
     <SiteLayout
       page={page}
       initialMarkup={initialMarkup}
@@ -299,5 +302,6 @@ export default function SiteShell({
       onSelect={onSelect}
       selectedId={selectedId}
     />
+    </>
   );
 }
