@@ -213,3 +213,14 @@
   min-width:0;
   flex-shrink:0;
 }
+
+/* Match the opening motion frame at first paint, before the scroll engine
+   applies the same geometry. This is not a new layout or animation. */
+@media (prefers-reduced-motion: no-preference) {
+  .concept-12-root:not([data-static-motion]) #main #hero-photo {
+    inset:15% 7.6% 10%;
+  }
+  .concept-12-root:not([data-static-motion]) #main #hero-photo img {
+    transform:translate3d(0,-2.4%,0) scale(1.13);
+  }
+}
