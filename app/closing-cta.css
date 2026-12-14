@@ -64,7 +64,9 @@
 /* Service copy can make the closing section taller than the reference
    canvas. Let the pattern reach the real footer boundary at every width,
    keeping its existing artwork, scale, opacity and horizontal position. */
-.concept-12-root .service-experience .service-close.service-close--editorial::before{
+/* The shared :is() selector also includes ID selectors for Home/case CTAs.
+   Match that specificity using #main so the service-only override wins. */
+.concept-12-root #main .service-experience .service-close.service-close--editorial::before{
   inset:0;
   height:auto;
 }
