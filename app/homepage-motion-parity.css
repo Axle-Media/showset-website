@@ -105,7 +105,7 @@
 #main .dot-colour-reveal .dot-words h2 em,
 #main .dot-stage > .dot-colour-reveal .dot-words h2 em span,
 #main .dot-stage > .dot-colour-reveal .dot-words h2 em span span{
-  color:var(--ice)!important;
+  color:#06263a!important;
 }
 #main .dot-colour-reveal .dot-words > p{
   color:#06263a!important;
