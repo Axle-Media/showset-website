@@ -21,11 +21,14 @@ const check=(name,ok,detail)=>{checks.push({name,pass:!!ok,detail});console.log(
     const service=document.querySelector('.services-panel-heading');
     const first=service.children[0],second=service.children[1];
     const period=second.querySelector('.service-heading-accent-period');
-    const lastWord=second.firstChild;
+    const walker=document.createTreeWalker(second,NodeFilter.SHOW_TEXT);
+    const textNodes=[];let node;
+    while((node=walker.nextNode()))if(!period.contains(node)&&node.textContent.trim())textNodes.push(node);
+    const lastWord=textNodes.at(-1);
+    const match=lastWord.textContent.match(/\S+\s*$/);
     const wordRange=document.createRange();
-    const wordStart=lastWord.textContent.lastIndexOf('team');
-    wordRange.setStart(lastWord,wordStart);
-    wordRange.setEnd(lastWord,wordStart+4);
+    wordRange.setStart(lastWord,match.index);
+    wordRange.setEnd(lastWord,match.index+match[0].trimEnd().length);
     const wordRect=wordRange.getBoundingClientRect();
     const periodRect=period.getBoundingClientRect();
     const dot=document.querySelector('.dot-stage > .dot-words');
@@ -63,6 +66,8 @@ const check=(name,ok,detail)=>{checks.push({name,pass:!!ok,detail});console.log(
       dotAccentColour:getComputedStyle(dot.querySelector('.dot-line-accent')).color,
       dotEmphasisColour:getComputedStyle(dot.querySelector('em')).color,
       dotPeriods:[...dot.querySelectorAll('h2 em span')].map(n=>getComputedStyle(n).color),
+      dotParagraphHidden:dot.querySelector('p').hidden&&dot.querySelector('p').textContent.trim()==='',
+      dotOverlayParagraphHidden:overlay.querySelector('p').hidden&&overlay.querySelector('p').textContent.trim()==='',
       dotParagraphSize:parseFloat(getComputedStyle(dot.querySelector('p')).fontSize),
       dotParagraphLineHeight:parseFloat(getComputedStyle(dot.querySelector('p')).lineHeight),
       dotParagraphWeight:getComputedStyle(dot.querySelector('p')).fontWeight,
@@ -87,7 +92,7 @@ const check=(name,ok,detail)=>{checks.push({name,pass:!!ok,detail});console.log(
    check('First service line ivory with teal period, second teal with ivory period '+width,
       ['first','period','second','last'].map(k=>geometry.headingService[k]).join('|')===
       ['rgb(250, 249, 253)','rgb(18, 186, 175)','rgb(18, 186, 175)','rgb(250, 249, 253)'].join('|'),geometry.headingService);
-   check('Final ivory period stays directly after team rather than on its own line '+width,
+   check('Final ivory period stays directly after the last word rather than on its own line '+width,
       geometry.headingService.lastDisplay==='inline' &&
       Math.abs(geometry.headingService.lastWordTop-geometry.headingService.periodTop)<3 &&
       Math.abs(geometry.headingService.lastWordRight-geometry.headingService.periodLeft)<4,
@@ -108,20 +113,8 @@ const check=(name,ok,detail)=>{checks.push({name,pass:!!ok,detail});console.log(
       geometry.dotEmphasisColour==='rgb(229, 216, 195)' &&
       geometry.dotPeriods.length>=2 &&
       geometry.dotPeriods.every(color=>color==='rgb(18, 186, 175)'),geometry);
-   check('Dot supporting text is prominent, including inside colour reveal '+width,
-      geometry.dotParagraphSize>=18 &&
-      geometry.dotParagraphSize<=23.5 &&
-      geometry.dotParagraphLineHeight>=geometry.dotParagraphSize*1.45 &&
-      Math.abs(geometry.dotParagraphSize-geometry.dotOverlayParagraphSize)<1,geometry);
-   check('Dot supporting copy remains equally bold and aligned through colour transition '+width,
-      geometry.dotParagraphWeight==='700' &&
-      geometry.dotOverlayParagraphWeight==='700' &&
-      geometry.dotParagraphFamily===geometry.dotOverlayParagraphFamily &&
-      geometry.dotParagraphColour==='rgb(250, 249, 253)' &&
-      geometry.dotOverlayParagraphColour==='rgb(6, 38, 58)',{
-        before:{weight:geometry.dotParagraphWeight,color:geometry.dotParagraphColour,font:geometry.dotParagraphFamily},
-        after:{weight:geometry.dotOverlayParagraphWeight,color:geometry.dotOverlayParagraphColour,font:geometry.dotOverlayParagraphFamily}
-      });
+   check('Director-approved heading-only dot treatment preserves hidden empty supporting copy '+width,
+      geometry.dotParagraphHidden&&geometry.dotOverlayParagraphHidden,geometry);
    check('Revealed dot text and punctuation remain readable on teal '+width,
       geometry.dotRevealedColour==='rgb(6, 38, 58)' &&
       geometry.dotRevealedAccent==='rgb(6, 38, 58)' &&
