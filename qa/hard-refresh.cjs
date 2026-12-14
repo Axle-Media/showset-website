@@ -51,7 +51,9 @@ function checkStudioOpening(s,phase){
      const initial=await state(page);
      if(isStudio(route)){
       checkStudioOpening(initial,'pre-hydration');
-      await page.screenshot({path:output+'/'+profile.name+'-studio-first-paint.png',timeout:8000});
+      // WebKit waits for document fonts during screenshots, which can deadlock while deferred chunks are deliberately blocked.
+      // The pre-hydration layout assertions above remain mandatory on both engines.
+      if(profile.name==='desktop')await page.screenshot({path:output+'/'+profile.name+'-studio-first-paint.png',timeout:8000});
      }
      hold=false;release();
      const legal=route==='/privacy-policy/'||route==='/terms-and-conditions/';
