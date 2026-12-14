@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/concept-12/metadata";
 import LegalPageShell from "@/components/LegalPageShell";
+import CookiePreferencesButton from "@/components/CookiePreferencesButton";
 
 export const metadata: Metadata = pageMetadata("Privacy Policy | SHOWSET", "How SHOWSET collects, uses, protects and manages personal information, including your rights under South Africa's POPIA.", "/privacy-policy/");
 
@@ -60,7 +61,8 @@ export default function PrivacyPolicyPage() {
       <section className="legal-section" id="cookies">
         <h2>Cookies and analytics</h2>
         <p>Our website or its service providers may use cookies and similar technologies to support essential functionality, security, preferences and, where enabled, website analytics or marketing measurement. Not all categories necessarily operate on every visit.</p>
-        <p>You can use your browser settings to block or delete cookies. If we introduce optional tracking that requires consent, we will provide the relevant choices. Blocking essential cookies may affect site functionality.</p>
+        <p>Optional Google Analytics measurement is enabled only if you accept analytics cookies. You can decline or change your choice at any time. Your preference is saved on this device for up to 180 days. We do not use this integration for personalised advertising. You may also block or delete cookies in your browser.</p>
+        <p><CookiePreferencesButton /></p>
       </section>
 
       <section className="legal-section" id="retention">
