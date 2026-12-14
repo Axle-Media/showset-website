@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/concept-12/metadata";
 import LegalPageShell from "@/components/LegalPageShell";
 import CookiePreferencesButton from "@/components/CookiePreferencesButton";
 
-export const metadata: Metadata = pageMetadata("Privacy Policy | SHOWSET", "How SHOWSET collects, uses, protects and manages personal information, including your rights under South Africa's POPIA.", "/privacy-policy/");
+export const metadata: Metadata = pageMetadata("Privacy Policy | Showset", "How Showset collects, uses, protects and manages personal information, including your rights under South Africa's POPIA.", "/privacy-policy/");
 
 export default function PrivacyPolicyPage() {
   return (
@@ -16,8 +16,8 @@ export default function PrivacyPolicyPage() {
     >
       <section className="legal-section" id="who-we-are">
         <h2>Who we are</h2>
-        <p>SHOWSET (&ldquo;we&rdquo;, &ldquo;us&rdquo; or &ldquo;our&rdquo;) is an events and creative agency operating in South Africa. This Privacy Policy applies when you visit our website, <a href="https://showset.co.za">showset.co.za</a>, contact us, or enquire about our events, creative, digital, marketing or production services.</p>
-        <p>For the purposes of South Africa&rsquo;s Protection of Personal Information Act, 2013 (&ldquo;POPIA&rdquo;), SHOWSET is the responsible party for the personal information we process for our own business purposes. Where we process information on behalf of a client, that client may be the responsible party.</p>
+        <p>Showset (&ldquo;we&rdquo;, &ldquo;us&rdquo; or &ldquo;our&rdquo;) is an events and creative agency operating in South Africa. This Privacy Policy applies when you visit our website, <a href="https://showset.co.za">showset.co.za</a>, contact us, or enquire about our events, creative, digital, marketing or production services.</p>
+        <p>For the purposes of South Africa&rsquo;s Protection of Personal Information Act, 2013 (&ldquo;POPIA&rdquo;), Showset is the responsible party for the personal information we process for our own business purposes. Where we process information on behalf of a client, that client may be the responsible party.</p>
       </section>
 
       <section className="legal-section" id="information-we-collect">
@@ -94,7 +94,7 @@ export default function PrivacyPolicyPage() {
 
       <section className="legal-section" id="international">
         <h2>International transfers</h2>
-        <p>SHOWSET operates in South Africa, while certain technology and service providers may process or store information elsewhere. Where personal information is transferred across borders, we assess and apply protections required under POPIA and any other applicable data protection law.</p>
+        <p>Showset operates in South Africa, while certain technology and service providers may process or store information elsewhere. Where personal information is transferred across borders, we assess and apply protections required under POPIA and any other applicable data protection law.</p>
       </section>
 
       <section className="legal-section" id="children">
@@ -109,7 +109,7 @@ export default function PrivacyPolicyPage() {
 
       <section className="legal-section" id="contact">
         <h2>Contact and complaints</h2>
-        <p>For privacy questions, requests or complaints, contact SHOWSET in Cape Town, South Africa, at <a href="mailto:hello@showset.co.za">hello@showset.co.za</a> or <a href="tel:+27682805777">+27 68 280 5777</a>.</p>
+        <p>For privacy questions, requests or complaints, contact Showset in Cape Town, South Africa, at <a href="mailto:hello@showset.co.za">hello@showset.co.za</a> or <a href="tel:+27682805777">+27 68 280 5777</a>.</p>
         <p>If you believe your personal information has been processed unlawfully, you may also contact the <a href="https://inforegulator.org.za/complaints/" target="_blank" rel="noopener noreferrer">Information Regulator of South Africa</a>. Its POPIA complaints email is <a href="mailto:POPIAComplaints@inforegulator.org.za">POPIAComplaints@inforegulator.org.za</a>.</p>
         <p>For terms governing use of this website, see our <a href="/terms-and-conditions/">Terms &amp; Conditions</a>.</p>
       </section>
