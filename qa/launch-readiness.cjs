@@ -85,6 +85,17 @@ async function browse(profile){
      const h1=[...current.querySelectorAll('h1')].filter(el=>el.getClientRects().length).length;
      return {...window.__audit,ttfb:nav.responseStart,dcl:nav.domContentLoadedEventEnd,resources:resources.length,totalBytes:size(()=>true),scriptBytes:size(r=>r.initiatorType==='script'||/\.js(?:\?|$)/.test(r.name)),imageBytes:size(r=>r.initiatorType==='img'),h1,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,canonical:document.querySelector('link[rel=canonical]')?.href}
     });
+    // Service closing artwork must fill the actual section, not a fixed
+    // reference canvas that leaves an unpatterned strip above the footer.
+    if(['/events-experiences/','/creative-design/','/digital-marketing/','/content-production/'].includes(route)){
+     const pattern=await page.locator('.view.is-current .service-close--editorial').evaluate(el=>{
+      const p=getComputedStyle(el,'::before');
+      return {sectionHeight:el.clientHeight,patternHeight:parseFloat(p.height),top:parseFloat(p.top),bottom:parseFloat(p.bottom),visible:p.display!=='none'&&p.backgroundImage.includes('studio-cta-pattern.svg')};
+     });
+     console.log('SERVICE_CLOSE_PATTERN '+JSON.stringify({profile:profile.name,route,...pattern}));
+     assert(pattern.visible&&Math.abs(pattern.sectionHeight-pattern.patternHeight)<=1&&pattern.top===0&&pattern.bottom===0,'Service closing pattern must reach the section boundary');
+     await page.locator('.view.is-current .service-close--editorial').screenshot({path:path.join(out,'service-close-'+profile.name+'-'+route.replaceAll('/','')+'.png')});
+    }
     const expected='https://showset.co.za'+(route==='/services/'?'/':route);
     if(metrics.h1!==1||metrics.overflow>2||metrics.canonical!==expected||errors.length)report.issues.push({profile:profile.name,route,metrics,errors});
     report.routes.push({profile:profile.name,route,...metrics});
