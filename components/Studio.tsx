@@ -181,7 +181,7 @@ export default function Studio() {
       route: caseStudy?`/work/${key}/`:`/${key}/`,
       title: name,
       sections: [newBlock("pagehero"), newBlock("cta")],
-      seo: { title: name + " | SHOWSET", description: "" },
+      seo: { title: name + " | Showset", description: "" },
     };
     if(caseStudy){fresh.sections[0]={...fresh.sections[0],headline:name,body:"",image:""};fresh.caseExperience=caseExperienceFor(fresh);}
     setPages((p) => ({ ...p, [key]: fresh }));
@@ -342,7 +342,7 @@ export default function Studio() {
     }
   }
   if (mode === "checking")
-    return <div className="studio-login">Checking SHOWSET Studio...</div>;
+    return <div className="studio-login">Checking Showset Studio...</div>;
   if (mode === "unavailable")
     return (
       <div className="studio-login">
@@ -746,7 +746,7 @@ export default function Studio() {
                       onChange={(v) => patchGlobals("brand", "logo", v)}
                     />
                     <p className="studio-hint">
-                      Use approved SHOWSET artwork. The wordmark is protected
+                      Use approved Showset artwork. The wordmark is protected
                       from typesetting changes.
                     </p>
                     <TextField
