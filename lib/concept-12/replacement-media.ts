@@ -53,6 +53,7 @@ export function applyReplacementMedia(host: HTMLElement, route: string) {
     }
     // Set the responsive candidate list before changing src to avoid duplicate
     // fallback requests. Keep the original art-directed mobile crop intact.
+    const creativeMobile=photo.placement===15?supplements[photo.src]:undefined;
     assign(image,'srcset',photo.variants.map(v=>v.src+' '+v.width+'w').join(', '));
     assign(image,'sizes',sizesFor(image));
     assign(image,'src',photo.src);
@@ -61,7 +62,7 @@ export function applyReplacementMedia(host: HTMLElement, route: string) {
     if(!image.closest('.case-gallery-item,.case-chapter-photo,.case-story-image'))
       assign(image,'alt',photo.alt);
     assign(image,'data-image-placement',String(photo.placement));
-    if(photo.mobile) {
+    if(photo.mobile||creativeMobile) {
       let picture=image.parentElement;
       if(picture?.tagName!=='PICTURE') {
         picture=host.ownerDocument.createElement('picture');
@@ -76,9 +77,9 @@ export function applyReplacementMedia(host: HTMLElement, route: string) {
         picture.insertBefore(source,image);
       }
       assign(source,'media','(max-width: 767px)');
-      const mobile=supplements[photo.mobile];
+      const mobile=creativeMobile||supplements[photo.mobile];
       assign(source,'srcset',mobile?mobile.variants.map(v=>v.src+' '+v.width+'w').join(', '):photo.mobile);
-      if(mobile)assign(source,'sizes','100vw');else source.removeAttribute('sizes');
+      if(mobile)assign(source,'sizes',creativeMobile?'calc(100vw - 44px)':'100vw');else source.removeAttribute('sizes');
       assign(source,'type','image/webp');
     } else unwrap(image);
   });
