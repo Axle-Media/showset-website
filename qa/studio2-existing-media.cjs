@@ -36,6 +36,32 @@ const fixture = require("node:path").resolve("public/brand/approved-wordmark.png
         );
       }, selector);
     };
+    // Elmboog's approved case study has two opening scenes, three narrative
+    // chapter photographs and eleven gallery positions. Some use the same
+    // artwork intentionally; these are independent canonical editable slots.
+    const assertCaseMedia = async () => {
+      const expected = [
+        "Opening photograph", "Second opening photograph",
+        "Brief chapter photograph", "Intention chapter photograph",
+        "Approach chapter photograph",
+        ...Array.from({length: 11}, (_, i) => "Gallery photograph " + (i + 1)),
+      ].map(name => "Edit image: " + name).sort();
+      const actual = await page.getByRole("button", {name: /^Edit image:/})
+        .evaluateAll(buttons => buttons.map(b => b.getAttribute("aria-label")).sort());
+      assert.deepEqual(actual, expected, "Every approved case image slot must have exactly one editing control");
+      const expectedIds = [
+        "case-opening-photo", "case-second-photo",
+        "case-chapter-brief-photo", "case-chapter-intention-photo",
+        "case-chapter-approach-photo",
+        ...Array.from({length: 11}, (_, i) => "case-gallery-photo-" + i),
+      ];
+      await page.waitForFunction(ids => {
+        const doc = document.querySelector("iframe")?.contentDocument;
+        return ids.every(id => doc?.querySelector('img[data-builder-node="' + id + '"]'));
+      }, expectedIds);
+      for (let i = 0; i < 11; i++)
+        assert.equal(await iframe.locator('[data-case-image="' + i + '"] img[data-builder-node="case-gallery-photo-' + i + '"]').count(), 1);
+    };
     await choosePage("/events-experiences/");
     assert.equal(await page.getByRole("button", {name: /^Edit image:/}).count(), 4);
     await replace("Edit image: Hero photograph", ".service-hero-art img");
@@ -56,12 +82,13 @@ const fixture = require("node:path").resolve("public/brand/approved-wordmark.png
     assert.equal(await page.getByRole("button", {name: /^Edit image:/}).count(), 1);
     await replace("Edit image: Our Work hero photograph", ".work-hero .simple-bg img");
     await choosePage("/work/made-to-be-remembered/");
-    assert.equal(await page.getByRole("button", {name: /^Edit image:/}).count(), 8);
+    await assertCaseMedia();
     await replace(
       "Edit image: Brief chapter photograph",
       '[data-case-chapter="0"] .case-chapter-photo img, [data-case-story-image="0"] img'
     );
     await replace("Edit image: Gallery photograph 2", '[data-case-image="1"] img');
+    await replace("Edit image: Gallery photograph 11", '[data-case-image="10"] img');
     await replace("Edit image: Opening photograph", ".case-opening-first > img, .case-opening-first > picture > img");
     // Portfolio cards use the linked case's photograph as their only owner.
     await choosePage("/our-work/");
@@ -86,7 +113,9 @@ const fixture = require("node:path").resolve("public/brand/approved-wordmark.png
             const story = r.result?.pages?.["made-to-be-remembered"]?.caseExperience;
             resolve(story?.openingImage?.startsWith("asset:") &&
               story?.brief?.image?.startsWith("asset:") &&
-              story?.gallery?.[1]?.src?.startsWith("asset:"));
+              story?.gallery?.[1]?.src?.startsWith("asset:") &&
+              story?.gallery?.[10]?.src?.startsWith("asset:") &&
+              story?.gallery?.[0]?.src === "/media/elmboog/elmboog-01-identity-system-hero.webp");
           };
         });
       } finally {
@@ -95,14 +124,16 @@ const fixture = require("node:path").resolve("public/brand/approved-wordmark.png
     });
     await page.reload();
     await choosePage("/work/made-to-be-remembered/");
-    assert.equal(await page.getByRole("button", {name: /^Edit image:/}).count(), 8);
+    await assertCaseMedia();
     await page.waitForFunction(() => {
       const doc = document.querySelector("iframe")?.contentDocument;
       const chapter = [...(doc?.querySelectorAll('[data-case-chapter="0"] .case-chapter-photo img, [data-case-story-image="0"] img') || [])];
       const gallery = doc?.querySelector('[data-case-image="1"] img');
+      const lastGallery = doc?.querySelector('[data-case-image="10"] img');
       return chapter.length === 2 &&
         chapter.every(i => i.getAttribute("src")?.startsWith("blob:")) &&
-        gallery?.getAttribute("src")?.startsWith("blob:");
+        gallery?.getAttribute("src")?.startsWith("blob:") &&
+        lastGallery?.getAttribute("src")?.startsWith("blob:");
     });
     assert.deepEqual(errors, []);
     await context.close();
