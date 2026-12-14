@@ -104,6 +104,7 @@ jobs:
           node qa/home-work-carousel.cjs || qa_status=1
           node qa/carousel-playback.cjs || qa_status=1
           node qa/homepage-motion-parity.cjs || qa_status=1
+          node qa/home-manifesto-stacked-layout.cjs || qa_status=1
           node qa/instant-route-top.cjs || qa_status=1
           node qa/hard-refresh.cjs || qa_status=1
           exit "$qa_status"
