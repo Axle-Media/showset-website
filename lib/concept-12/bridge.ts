@@ -572,12 +572,11 @@ export function bindConcept(
         (p.route === linkedRoute || p.route === x.href)
       );
       if (project) {
-        // Newly repeated homepage cards retain a project-specific accessible label.
+        // Let the visible card title, caption and CTA supply the accessible name.
         const projectLink = card.matches("a")
           ? (card as HTMLAnchorElement)
           : card.querySelector<HTMLAnchorElement>("a");
-        if (projectLink?.hasAttribute("aria-label"))
-          projectLink.setAttribute("aria-label", "Explore creative study: " + (canonical?.title ?? project.title).replace(/\s+/g, " "));
+        projectLink?.removeAttribute("aria-label");
         const featured = safeHref(caseExperienceFor(project).openingImage);
         const photo = card.querySelector<HTMLImageElement>("img");
         if (photo && featured !== "#") {
