@@ -10,11 +10,12 @@ type Props = {
   accentLine: string;
   summary: string;
   compactTitle?: boolean;
+  updated?: string;
   children: ReactNode;
 };
 
 /** Reuse the approved, bound SHOWSET header/footer without mounting scroll-driven page views. */
-export default function LegalPageShell({ firstLine, accentLine, summary, compactTitle = false, children }: Props) {
+export default function LegalPageShell({ firstLine, accentLine, summary, compactTitle = false, updated = '29 October 2026', children }: Props) {
   const { document } = parseHTML("<!doctype html><html><body><div id='legal-source'></div></body></html>");
   const source = document.getElementById("legal-source")!;
   source.innerHTML = conceptDocument(defaultPages.home, defaultGlobals);
@@ -41,7 +42,7 @@ export default function LegalPageShell({ firstLine, accentLine, summary, compact
               )}
             </h1>
             <p className="legal-summary">{summary}</p>
-            <p className="legal-updated">Last updated: 29 October 2026</p>
+            <p className="legal-updated">Last updated: {updated}</p>
           </div>
         </header>
         <div id="legal-content" className="legal-content">
