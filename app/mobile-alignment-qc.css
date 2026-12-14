@@ -216,7 +216,7 @@
     text-align:center!important;
   }
   .concept-12-root #main .editorial-page.studio-rebuilt
-  .studio-hero-track[data-studio-motion="on"] .studio-hero-scene {
+  :is(.studio-hero-track[data-studio-motion="on"],html[data-showset-motion-boot] .studio-hero-track[data-studio-motion="pending"]) .studio-hero-scene {
     top:var(--studio-photo-midpoint,53%)!important;
     bottom:auto!important;
     translate:0 -50%!important;
@@ -224,11 +224,11 @@
   }
   /* Centre title lines inside the content column, including line reveals. */
   .concept-12-root #main .hero-stage :is(.hero-title,.hero-second h2),
-  .concept-12-root #main .studio-hero-track[data-studio-motion="on"] .studio-scroll-heading {
+  .concept-12-root #main :is(.studio-hero-track[data-studio-motion="on"],html[data-showset-motion-boot] .studio-hero-track[data-studio-motion="pending"]) .studio-scroll-heading {
     width:100%;text-align:center!important;
   }
   .concept-12-root #main .hero-stage :is(.hero-title .line,.hero-second h2 .wipe-line),
-  .concept-12-root #main .studio-hero-track[data-studio-motion="on"] .studio-scroll-heading .wipe-line {
+  .concept-12-root #main :is(.studio-hero-track[data-studio-motion="on"],html[data-showset-motion-boot] .studio-hero-track[data-studio-motion="pending"]) .studio-scroll-heading .wipe-line {
     margin-inline:auto!important;
   }
 }
