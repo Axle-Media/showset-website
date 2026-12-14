@@ -37,6 +37,20 @@ async function inspect(browser,profile,route){
   if(!legal)await page.locator('.concept-12-root[data-concept-ready="true"]').waitFor({timeout:12000});
   await page.evaluate(()=>document.fonts?.ready);
   await page.waitForTimeout(350);
+  // Inspect the actual response separately from the hydrated scene catalogue.
+  const sourceHtml=await response.text();
+  const initialSeo=await page.evaluate(html=>{
+   const doc=new DOMParser().parseFromString(html,'text/html');
+   const scope=doc.querySelector('.view.is-current')||doc.querySelector('main')||doc.body;
+   return {
+    primaryHeadings:scope.querySelectorAll('h1').length,
+    emptyHeadings:[...scope.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(h=>!h.textContent.trim()).map(h=>({id:h.id,tag:h.tagName,className:h.className})),
+    missingAlt:[...scope.querySelectorAll('img:not([alt])')].map(i=>i.getAttribute('src')),
+   };
+  },sourceHtml);
+  check('initial HTML single primary heading',initialSeo.primaryHeadings===1,initialSeo.primaryHeadings);
+  check('initial HTML no empty headings',initialSeo.emptyHeadings.length===0,initialSeo.emptyHeadings);
+  check('initial HTML image alt attributes',initialSeo.missingAlt.length===0,initialSeo.missingAlt);
   const expected='https://showset.co.za'+(route==='/services/'?'/':route);
   const details=await page.evaluate(()=>{
    const current=document.querySelector('.view.is-current')||document.body;
@@ -47,6 +61,11 @@ async function inspect(browser,profile,route){
     og:document.querySelector('meta[property="og:title"]')?.content,
     schema:[...document.querySelectorAll('script[type="application/ld+json"]')].map(s=>JSON.parse(s.textContent)),
     visibleHeadings:[...current.querySelectorAll('h1')].filter(h=>h.getClientRects().length).length,
+    documentH1Count:document.querySelectorAll('h1').length,
+    inactiveH1:[...document.querySelectorAll('.view:not(.is-current) h1')].map(h=>({view:h.closest('.view').dataset.view,text:h.textContent.trim(),inert:h.closest('.view').hasAttribute('inert'),hidden:h.closest('.view').hasAttribute('hidden'),ariaHidden:h.closest('.view').getAttribute('aria-hidden')})),
+    activeEmptyHeadings:[...current.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(h=>!h.textContent.trim()&&!h.closest('[hidden],[aria-hidden="true"],[inert]')).map(h=>({tag:h.tagName,id:h.id,className:h.className})),
+    missingAlt:[...document.querySelectorAll('img:not([alt])')].map(i=>({src:i.getAttribute('src'),view:i.closest('.view')?.dataset.view,className:i.className})),
+    emptyAlt:[...document.querySelectorAll('img[alt=""]')].map(i=>({src:i.getAttribute('src'),view:i.closest('.view')?.dataset.view,className:i.className,decorative:!!i.closest('[aria-hidden="true"],[inert],[hidden]')})),
     width:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth,
     brokenVisibleImages:visibleImages.filter(i=>i.complete&&!i.naturalWidth).map(i=>i.currentSrc||i.src),
     vitals:window.__showsetVitals,ttfb:nav?.responseStart,dcl:nav?.domContentLoadedEventEnd,
@@ -56,7 +75,11 @@ async function inspect(browser,profile,route){
   check('canonical',details.canonical===expected,details.canonical);
   check('title and social metadata',!!details.title&&!!details.og);
   check('valid structured data',details.schema.length>=1);
-  check('visible primary heading',details.visibleHeadings>=1,details.visibleHeadings);
+  check('visible primary heading',details.visibleHeadings===1,details.visibleHeadings);
+  check('inactive primary headings excluded from accessibility tree',details.inactiveH1.every(h=>h.inert&&h.hidden&&h.ariaHidden==='true'),details.inactiveH1);
+  check('active headings contain text',details.activeEmptyHeadings.length===0,details.activeEmptyHeadings);
+  check('all rendered images have alt attributes',details.missingAlt.length===0,details.missingAlt);
+  result.seo={initial:initialSeo,rendered:{documentH1Count:details.documentH1Count,inactiveH1:details.inactiveH1,emptyAlt:details.emptyAlt,missingAlt:details.missingAlt,activeEmptyHeadings:details.activeEmptyHeadings}};
   check('no horizontal document overflow',details.width<=details.viewport+2,{width:details.width,viewport:details.viewport});
   check('no broken visible images',!details.brokenVisibleImages.length,details.brokenVisibleImages);
   result.metrics={...details.vitals,ttfb:details.ttfb,dcl:details.dcl,resourceTransferBytes:details.resourceTransferBytes};
