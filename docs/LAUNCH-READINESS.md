@@ -4,8 +4,8 @@ Status: candidate release only. Do not migrate DNS until the acceptance workflow
 ## Release gate
 - Keep the approved visuals, motion, navigation and content model. No change to main, xneelo, Axle One or Mahzya.
 - Use the exact successful GitHub SHA on the Railway service; do not deploy a moving branch head.
-- Run the Railway public acceptance workflow: dependency audit (high/critical gate), Gmail mock transport, Docker build, API validation, analytics privacy, normal-motion hard-refresh, all 14 public routes, axe WCAG checks and Lighthouse template baselines.
-- Inspect qa-results/launch reports, including serious accessibility findings and CSP violations; resolve functional issues before release. Lighthouse scores are lab measurements, not real-user Core Web Vitals or guaranteed targets.
+- Run the Railway public acceptance workflow: dependency audit (moderate/high/critical gate), Gmail mock transport, Docker build, API validation, analytics privacy, normal-motion hard-refresh, all 14 public routes, axe WCAG checks and Lighthouse template baselines.
+- Inspect qa-results/launch reports, including CSP violations; the workflow fails on serious or critical automated accessibility findings. Resolve functional issues before release. Lighthouse scores are lab measurements, not real-user Core Web Vitals or guaranteed targets.
 - Keep the CSP in report-only mode until normal interactions and real consented GA4 have been tested. Inline scripts/styles remain allowed because the approved static render and animation runtime require them; this is not strict CSP enforcement.
 - Enable Railway deployment healthcheck at /api/health/ (120 seconds). It checks service liveness, not external mail delivery. Keep a previously successful deployment available for rollback.
 
