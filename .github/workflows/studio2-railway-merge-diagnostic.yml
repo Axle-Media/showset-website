@@ -1,0 +1,38 @@
+name: Studio 2.0 Railway merge diagnostic
+on:
+  push:
+    branches: [fix/studio2-railway-reconcile-20261214]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare exact approved release with Studio
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "SHOWSET integration QA"
+          git config user.email "qa@example.invalid"
+          git checkout --detach 8d2d34aa36f46f9d556210ab9aed37eb476eaabf
+          rc=0
+          git merge --no-commit --no-ff accec1d478fb1e78aa81a86c0a4440d036d626d9 || rc=$?
+          echo "MERGE_EXIT=$rc"
+          echo "CONFLICTS_BEGIN"
+          git diff --name-only --diff-filter=U
+          echo "CONFLICTS_END"
+          git diff --name-only --diff-filter=U | wc -l
+          echo "AUTO_MERGED_FILE_COUNT"
+          git diff --cached --name-only | wc -l
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::Manual conflict reconciliation required. No source or deployment was changed."
+            git merge --abort
+            exit 1
+          fi
+          git merge --abort
+          echo "Clean three-way merge possible; review and full QA still required."
