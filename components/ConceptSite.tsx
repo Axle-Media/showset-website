@@ -168,31 +168,23 @@ export function SiteLayout({
         const context={catalog:{...catalog,[page.slug]:page},g,editor};
         bindConcept(prepared,"home",context);
         if(initialKey!=="home")bindConcept(prepared,initialKey,context);
-        // Retain the actual server-rendered image element and decoded resource
-        // on initial load where its source/selection is exactly the same.
-        // Preserve authored SSR image semantics and all responsive attributes.
-        if(initialMarkup&&!changingRoute){
-          const live=host.querySelector<HTMLElement>(".view.is-current");
-          const nextView=prepared.querySelector<HTMLElement>(".view.is-current");
-          if(live?.dataset.view===activeView&&nextView){
-            const liveImages=Array.from(live.querySelectorAll<HTMLImageElement>("img"));
-            const nextImages=Array.from(nextView.querySelectorAll<HTMLImageElement>("img"));
-            // Reuse only a matching active route image or picture; other DOM
-            // remains freshly bound to the runtime's expected state.
-            nextImages.forEach((image,i)=>{
-              const current=liveImages[i];
-              if(!current||!image.getAttribute("src")||current.getAttribute("src")!==image.getAttribute("src")||current.getAttribute("srcset")!==image.getAttribute("srcset")||current.getAttribute("sizes")!==image.getAttribute("sizes"))return;
-              const currentPicture=current.closest("picture"),nextPicture=image.closest("picture");
-              if(Boolean(currentPicture)!==Boolean(nextPicture))return;
-              if(currentPicture&&nextPicture){
-                if(currentPicture.querySelector("source")?.getAttribute("srcset")!==nextPicture.querySelector("source")?.getAttribute("srcset"))return;
-                nextPicture.replaceWith(currentPicture);
-              }else image.replaceWith(current);
-            });
-          }
-        }
+        // On a direct server-rendered entry, keep the live DOM and decoded
+        // hero exactly where they are. Append only the inactive sibling views
+        // needed by native transitions. This avoids resetting the LCP element.
+        const liveMain=host.querySelector<HTMLElement>("#main");
+        const liveView=liveMain?.querySelector<HTMLElement>(".view.is-current");
+        const preparedMain=prepared.querySelector<HTMLElement>("#main");
+        const views=preparedMain?Array.from(preparedMain.children).filter((node):node is HTMLElement=>node.classList.contains("view")):[];
         host.style.cssText=prepared.style.cssText;
-        host.replaceChildren(...Array.from(prepared.childNodes));
+        if(initialMarkup&&!changingRoute&&liveMain&&liveView?.dataset.view===activeView&&liveMain.querySelectorAll(".view").length===1&&views.some(view=>view.dataset.view===activeView)){
+          let before=true;
+          for(const view of views){
+            if(view.dataset.view===activeView){before=false;continue;}
+            if(before)liveView.before(view);else liveMain.append(view);
+          }
+        }else{
+          host.replaceChildren(...Array.from(prepared.childNodes));
+        }
       }
       if(editor){
         bindConcept(host,"home",{catalog:{...catalog,[page.slug]:page},g,editor});
