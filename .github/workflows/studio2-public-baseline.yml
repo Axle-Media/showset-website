@@ -1,0 +1,84 @@
+name: Studio integration baseline comparison
+on:
+  push:
+    branches: [integration/studio2-railway-candidate-20261214]
+    paths:
+      - '.github/workflows/studio2-public-baseline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    name: Reproduce candidate failures on approved production source
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SHOWSET_BASE_URL: http://127.0.0.1:3001
+      SHOWSET_PLAYWRIGHT_CHANNEL: chromium
+      NEXT_PUBLIC_SHOWSET_CONTACT_ENDPOINT: /api/contact.php
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8d2d34aa36f46f9d556210ab9aed37eb476eaabf
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact deployed source and import identical test scripts only
+        run: |
+          test "$(git rev-parse HEAD)" = 8d2d34aa36f46f9d556210ab9aed37eb476eaabf
+          git fetch origin integration/studio2-railway-candidate-20261214
+          git show 21bd2b1ec46d90c6a7959507720e06139e94b3a7:qa/case-related-descriptions.cjs > qa/case-related-descriptions.cjs
+          for suite in qa/closing-cta-parity.cjs qa/directors-closing-cta.cjs qa/editorial-pages.cjs qa/heading-accent-lines.cjs qa/story-copy-balance.cjs qa/image-replacements.cjs qa/site-typography.cjs qa/editorial-columns.cjs qa/case-related-descriptions.cjs qa/case-title-breaks.cjs qa/home-services-director-copy.cjs; do
+            git show 21bd2b1ec46d90c6a7959507720e06139e94b3a7:"$suite" > "$suite"
+          done
+          git diff --name-only
+          test -z "$(git diff --name-only -- . ':!qa/')"
+      - name: Generate identical production build
+        env:
+          RAILWAY_GIT_COMMIT_SHA: 8d2d34aa36f46f9d556210ab9aed37eb476eaabf
+        run: |
+          npm ci
+          node scripts/generate-responsive-media.mjs
+          node scripts/generate-public-discovery.mjs
+          npm run build
+          test -f .next/standalone/server.js
+          mkdir -p .next/standalone/.next
+          cp -a .next/static .next/standalone/.next/static
+          cp -a public .next/standalone/public
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Compare all eleven failed suites with deployed baseline
+        run: |
+          NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3001 node .next/standalone/server.js >/tmp/showset-baseline.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          ready=0
+          for attempt in $(seq 1 45); do
+            if curl --fail --silent "$SHOWSET_BASE_URL/" -o /tmp/showset-baseline.html; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" -eq 1
+          grep -q 'concept-12-root' /tmp/showset-baseline.html
+          qa_status=0
+          for suite in qa/closing-cta-parity.cjs qa/directors-closing-cta.cjs qa/editorial-pages.cjs qa/heading-accent-lines.cjs qa/story-copy-balance.cjs qa/image-replacements.cjs qa/site-typography.cjs qa/editorial-columns.cjs qa/case-related-descriptions.cjs qa/case-title-breaks.cjs qa/home-services-director-copy.cjs; do
+            echo "BASELINE_SUITE_BEGIN=$suite"
+            if node "$suite"; then
+              echo "BASELINE_SUITE_PASS=$suite"
+            else
+              echo "BASELINE_SUITE_FAIL=$suite"
+              qa_status=1
+            fi
+          done
+          exit "$qa_status"
+      - name: Archive baseline evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: showset-approved-baseline-regression
+          path: qa-results/
+          if-no-files-found: warn
+      - name: Server diagnostics
+        if: always()
+        run: test ! -f /tmp/showset-baseline.log || cat /tmp/showset-baseline.log
