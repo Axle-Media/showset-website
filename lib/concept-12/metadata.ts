@@ -39,7 +39,8 @@ export function conceptSchema(page: PageData) {
     items.push({"@type":"ListItem",position:items.length+1,name:page.title,item:url});
     graph.push({"@type":"BreadcrumbList","@id":url+"#breadcrumbs",itemListElement:items});
   }
-  if(services[page.route]) graph.push({"@type":"Service","@id":url+"#service",name:services[page.route],serviceType:services[page.route],description:meta.description,url,provider:{"@id":organisation},mainEntityOfPage:{"@id":url+"#webpage"},areaServed:{"@type":"Country",name:"South Africa"}});
+  if(page.route==="/") graph.push({"@type":"OfferCatalog","@id":siteOrigin+"/#services",name:"SHOWSET services",itemListElement:Object.entries(services).map(([route,name],index)=>({"@type":"Offer",position:index+1,itemOffered:{"@type":"Service","@id":siteOrigin+route+"#service",name,url:siteOrigin+route,provider:{"@id":organisation}}}))});
+  if(services[page.route]) graph.push({"@type":"Service","@id":url+"#service",name:services[page.route],serviceType:services[page.route],description:meta.description,url,provider:{"@id":organisation},mainEntityOfPage:{"@id":url+"#webpage"},areaServed:[{"@type":"City",name:"Cape Town"},{"@type":"Country",name:"South Africa"}]});
   if(page.route.startsWith("/work/")) graph.push({"@type":"CreativeWork","@id":url+"#project",name:page.title,description:meta.description,url,image:meta.openGraph.images[0].url,creator:{"@id":organisation},mainEntityOfPage:{"@id":url+"#webpage"}});
   return {"@context":"https://schema.org","@graph":graph};
 }
