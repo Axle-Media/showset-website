@@ -168,6 +168,12 @@ export function SiteLayout({
         const context={catalog:{...catalog,[page.slug]:page},g,editor};
         bindConcept(prepared,"home",context);
         if(initialKey!=="home")bindConcept(prepared,initialKey,context);
+        // Binding can generate fresh images after the first priority pass.
+        // Demote every inactive image again, including newly generated cards.
+        prepared.querySelectorAll<HTMLImageElement>(".view:not(.is-current) img").forEach(image=>{
+          if(image.getAttribute("fetchpriority")==="high")image.dataset.showsetHeroPriority="true";
+          image.loading="lazy";image.removeAttribute("fetchpriority");
+        });
         // On a direct server-rendered entry, keep the live DOM and decoded
         // hero exactly where they are. Append only the inactive sibling views
         // needed by native transitions. This avoids resetting the LCP element.
