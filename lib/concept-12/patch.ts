@@ -42,6 +42,10 @@ export function patchConcept(host: HTMLElement, key: string, context: Parameters
             });
           }
         }
+        if(from.closest('[data-studio-hero-track]')) {
+          for(const name of ['data-studio-motion','data-studio-progress','aria-hidden','inert'])if(from.hasAttribute(name))to.setAttribute(name,from.getAttribute(name)!);
+          if(from instanceof HTMLElement&&to instanceof HTMLElement)for(const name of ['inset','border-radius','box-shadow','--studio-photo-midpoint'])if(from.style.getPropertyValue(name))to.style.setProperty(name,from.style.getPropertyValue(name),from.style.getPropertyPriority(name));
+        }
         motionClasses.forEach(name=>to.classList.toggle(name,from.classList.contains(name)));
         if(from instanceof HTMLElement && to instanceof HTMLElement) {
           motionStyles.forEach(name=>{
