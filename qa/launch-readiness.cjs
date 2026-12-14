@@ -2,6 +2,15 @@ const {chromium,webkit,devices}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
+const http=require('node:http');
+const https=require('node:https');
+// Undici fetch may replace Host with the URL authority. Use a raw request
+// and assert the actual response, not a request to the default loopback host.
+const hostRequest=(pathname,host)=>new Promise((resolve,reject)=>{
+ const url=new URL(pathname,base),transport=url.protocol==='https:'?https:http;
+ const req=transport.request(url,{method:'GET',headers:{Host:host}},res=>{res.resume();res.once('end',()=>resolve({status:res.statusCode,headers:res.headers}))});
+ req.setTimeout(10000,()=>req.destroy(new Error('host request timeout')));req.on('error',reject);req.end();
+});
 const base=process.env.SHOWSET_BASE_URL||'http://127.0.0.1:3000';
 const routes=[...new Set([...Object.values(require('../content/pages.json')).map(p=>p.route),'/privacy-policy/','/terms-and-conditions/'])];
 const out='qa-results/launch';
@@ -16,12 +25,12 @@ async function security(){
  check('frame protection',home.headers.get('x-frame-options')==='SAMEORIGIN');
  check('referrer policy',!!home.headers.get('referrer-policy'));
  check('no powered-by header',!home.headers.has('x-powered-by'));
- const prod=await fetch(base+'/',{headers:{host:'showset.co.za'},redirect:'manual'});
- check('canonical host HSTS',/max-age=86400/.test(prod.headers.get('strict-transport-security')||''));
- const www=await fetch(base+'/our-studio/',{headers:{host:'www.showset.co.za'},redirect:'manual'});
- check('www redirect preserves path',www.status===308&&www.headers.get('location')==='https://showset.co.za/our-studio/',{status:www.status,location:www.headers.get('location')});
- const preview=await fetch(base+'/',{headers:{host:'showset-web-production.up.railway.app'},redirect:'manual'});
- check('preview noindex',/noindex/.test(preview.headers.get('x-robots-tag')||''));
+ const prod=await hostRequest('/','showset.co.za');
+ check('canonical host HSTS',/max-age=86400/.test(prod.headers['strict-transport-security']||''));
+ const www=await hostRequest('/our-studio/','www.showset.co.za');
+ check('www redirect preserves path',www.status===308&&www.headers.location==='https://showset.co.za/our-studio/',{status:www.status,location:www.headers.location});
+ const preview=await hostRequest('/','showset-web-production.up.railway.app');
+ check('preview noindex',/noindex/.test(preview.headers['x-robots-tag']||''));
  const health=await fetch(base+'/api/health/');
  check('liveness',health.status===200&&JSON.stringify(await health.json())==='{"status":"ok"}');
  check('health not cached',/no-store/.test(health.headers.get('cache-control')||''));
@@ -109,5 +118,5 @@ async function browse(profile){
  console.log('CSP_SUMMARY '+JSON.stringify(csp.slice(0,30)));
  assert(report.security.every(x=>x.pass),'Launch security assertions failed');
  assert.equal(report.issues.length,0,'Public route assertions failed');
- assert.equal(axe.filter(x=>x.impact==='critical').length,0,'Critical accessibility violations require remediation');
+ assert.equal(axe.filter(x=>x.impact==='critical'||x.impact==='serious').length,0,'Serious or critical accessibility violations require remediation');
 })().catch(e=>{console.error(e);process.exitCode=1});
