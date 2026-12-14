@@ -6,6 +6,7 @@ import { SiteLayout } from "@/components/ConceptSite";
 import CustomSite from "./CustomSite";
 import {
   applyTemplateOverrides,
+  applyDraftImage,
   templateBindings,
   bindingContent,
 } from "@/lib/studio2/bindings";
@@ -143,7 +144,7 @@ export default function Preview() {
         if (!source.startsWith("asset:")) continue;
         const url = state.urls[source.slice(6)];
         const image = link.querySelector<HTMLImageElement>("img");
-        if (url && image && image.getAttribute("src") !== url) image.src = url;
+        if (url && image) applyDraftImage(image, url);
       }
       root
         .querySelectorAll("[data-studio2-image-handle]")
@@ -152,8 +153,7 @@ export default function Preview() {
         root
           .querySelectorAll<HTMLImageElement>(".brand img")
           .forEach(
-            (img) =>
-              (img.src =
+            (img) => applyDraftImage(img,
                 state.urls[state.workspace.globals.brand.logo!.slice(6)] || ""),
           );
       if (!state.interactive) {
