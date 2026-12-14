@@ -43,6 +43,7 @@ async function security(){
  check('health not cached',/no-store/.test(health.headers.get('cache-control')||''));
  const homeResponse=await fetch(base+'/');
  const homeMarkup=await homeResponse.text();
+ check('critical semibold font preload emitted',/<link\b[^>]*rel="preload"[^>]*href="\/fonts\/showset-3\.woff2"|<link\b[^>]*href="\/fonts\/showset-3\.woff2"[^>]*rel="preload"/.test(homeMarkup));
  const derivative=homeMarkup.match(/\/media\/optimized\/v3\/([a-f0-9]{64})-\d+w\.webp/);
  check('content-addressed responsive image published',!!derivative);
  if(derivative){
