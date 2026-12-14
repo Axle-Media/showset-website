@@ -152,7 +152,7 @@ export function SiteLayout({
             view.querySelectorAll<HTMLImageElement>("img").forEach(image=>{
               if(image.getAttribute('fetchpriority')==='high')image.dataset.showsetHeroPriority='true';
               image.loading="lazy";
-              image.removeAttribute("fetchpriority");
+              image.setAttribute("fetchpriority","low");
             });
           }
         });
@@ -168,7 +168,7 @@ export function SiteLayout({
         // Demote every inactive image again, including newly generated cards.
         prepared.querySelectorAll<HTMLImageElement>(".view:not(.is-current) img").forEach(image=>{
           if(image.getAttribute("fetchpriority")==="high")image.dataset.showsetHeroPriority="true";
-          image.loading="lazy";image.removeAttribute("fetchpriority");
+          image.loading="lazy";image.setAttribute("fetchpriority","low");
         });
         // On a direct server-rendered entry, keep the live DOM and decoded
         // hero exactly where they are. Append only the inactive sibling views

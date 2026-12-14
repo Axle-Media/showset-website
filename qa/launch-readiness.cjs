@@ -4,6 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const http=require('node:http');
 const https=require('node:https');
+const {createHash}=require('node:crypto');
 // Undici fetch may replace Host with the URL authority. Use a raw request
 // and assert the actual response, not a request to the default loopback host.
 const hostRequest=(pathname,host)=>new Promise((resolve,reject)=>{
@@ -40,6 +41,19 @@ async function security(){
  const health=await fetch(base+'/api/health/');
  check('liveness',health.status===200&&JSON.stringify(await health.json())==='{"status":"ok"}');
  check('health not cached',/no-store/.test(health.headers.get('cache-control')||''));
+ const homeResponse=await fetch(base+'/');
+ const homeMarkup=await homeResponse.text();
+ const derivative=homeMarkup.match(/\/media\/optimized\/v3\/([a-f0-9]{64})-\d+w\.webp/);
+ check('content-addressed responsive image published',!!derivative);
+ if(derivative){
+  const r=await fetch(base+derivative[0]);
+  const hash=createHash('sha256').update(Buffer.from(await r.arrayBuffer())).digest('hex');
+  check('generated derivative bytes match immutable URL',r.status===200&&hash===derivative[1]);
+  check('generated derivative cache policy',/max-age=31536000/.test(r.headers.get('cache-control')||'')&&/immutable/.test(r.headers.get('cache-control')||''),r.headers.get('cache-control'));
+ }
+ const mutable=await fetch(base+'/media/showset/01-home-hero.webp');
+ check('editable originals remain revalidatable',mutable.status===200&&!/immutable/.test(mutable.headers.get('cache-control')||''),mutable.headers.get('cache-control'));
+ check('HTML not immutable',!/immutable/.test(homeResponse.headers.get('cache-control')||''));
  const config=await fetch(base+'/api/analytics-config/');
  check('non-public host analytics disabled',(await config.json()).measurementId===null);
  for(const target of ['/studio/','/studio-preview/','/local-studio-backup.html','/.env','/.env.local','/.git/config','/package.json','/package-lock.json','/api/studio/','/api/credentials/']){
