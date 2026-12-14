@@ -22,7 +22,7 @@ function permit(key: string, limit: number) {
 }
 export function GET() { return respond(405, 'method_not_allowed'); }
 export async function POST(request: NextRequest) {
-  const origins = new Set(['https://showset.co.za', 'https://www.showset.co.za']);
+  const origins = new Set(['https://showset.co.za', 'https://www.showset.co.za', 'https://showset-web-production.up.railway.app']);
   if (process.env.RAILWAY_PUBLIC_DOMAIN) origins.add('https://' + process.env.RAILWAY_PUBLIC_DOMAIN);
   if (!origins.has(request.headers.get('origin') || '')) return respond(403, 'invalid_origin');
   if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') return respond(415, 'invalid_content_type');
