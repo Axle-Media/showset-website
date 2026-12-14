@@ -87,8 +87,11 @@ const check=(name,ok,detail)=>{checks.push({name,pass:!!ok,detail});console.log(
    });
    check('Hero block swipe hugs its actual text '+width,
       geometry.swipes.length===2 && geometry.swipes.every(({row,text})=>Math.abs(row-text)<12),geometry.swipes);
-   if(width>=768)check('Hero bars are shorter than the full heading column '+width,
-      geometry.swipes.every(({row})=>row<geometry.heroWidth*.9),geometry.swipes);
+   // The approved desktop headline can occupy almost the entire column.
+   // Check actual text-width bars, not an arbitrary percentage of the column.
+   if(width>=768)check('Hero bars retain independent text widths inside the heading column '+width,
+      geometry.swipes.every(({row,text})=>row<=geometry.heroWidth+2 && Math.abs(row-text)<12) &&
+      Math.abs(geometry.swipes[0].row-geometry.swipes[1].row)>12,geometry.swipes);
    check('First service line ivory with teal period, second teal with ivory period '+width,
       ['first','period','second','last'].map(k=>geometry.headingService[k]).join('|')===
       ['rgb(250, 249, 253)','rgb(18, 186, 175)','rgb(18, 186, 175)','rgb(250, 249, 253)'].join('|'),geometry.headingService);
