@@ -9,7 +9,9 @@ const covered = new Set(existing.flatMap(p=>[p.src,p.mobile,...p.variants.map(v=
 // Build smaller derivatives from the already approved mobile crops themselves.
 // Never substitute a different crop or upscale a photograph.
 const mobileCrops=new Set(existing.map(p=>p.mobile).filter(Boolean));
-const sources = new Set(mobileCrops);
+const creativeHero=existing.find(p=>p.placement===15)?.src;
+const prioritySources=new Set([...mobileCrops,...(creativeHero?[creativeHero]:[])]);
+const sources = new Set(prioritySources);
 for(const root of ['content','lib/concept-12']) {
   for(const name of await readdir(root)) {
     if(!/\.(json|js|ts)$/.test(name) || /image-replacements|generated-responsive-media/.test(name)) continue;
@@ -30,18 +32,20 @@ for(const src of [...sources].sort()){
   try{size=(await stat(file)).size;metadata=await sharp(file).metadata()}catch{continue}
   const {width,height,orientation,pages}=metadata;
   if(!width||!height||orientation>1||pages>1||metadata.hasAlpha||width<640)continue;
+  const priority=prioritySources.has(src);
   const variants=[];
   const hash=createHash('sha256').update(await readFile(file)).digest('hex').slice(0,20);
-  for(const w of (mobileCrops.has(src)?[480,640,800,960]:[480,960,1440]).filter(w=>w<width)){
-    const name=hash+'-'+w+'w.webp';
-    const buffer=await sharp(file).resize({width:w,withoutEnlargement:true}).webp({quality:82,effort:4}).toBuffer();
+  const widths=priority?[...new Set([480,640,768,960].filter(w=>w<width).concat(mobileCrops.has(src)?[width]:[]))]:[480,960,1440].filter(w=>w<width);
+  for(const w of widths){
+    const name=hash+'-'+w+'w'+(priority?'-mobile-v2':'')+'.webp';
+    const buffer=await sharp(file).resize({width:w,withoutEnlargement:true}).webp({quality:priority?76:82,effort:priority?6:4,smartSubsample:priority}).toBuffer();
     if(buffer.length>=size*.9)continue;
     await writeFile(join(out,name),buffer);
     variants.push({src:'/media/optimized/'+name,width:w});
     created++;
     if(w===480){originalBytes+=size;smallBytes+=buffer.length}
   }
-  variants.push({src,width});
+  if(!variants.some(v=>v.width===width))variants.push({src,width});
   manifest[src]={width,height,variants};
 }
 await writeFile('lib/concept-12/generated-responsive-media.json',JSON.stringify(manifest,null,2)+'\n');
