@@ -15,6 +15,8 @@ const body={name:'QA test',email:'qa@example.com',message:'Synthetic validation 
  };
  await expect('GET rejected',await fetch(endpoint),405,'method_not_allowed');
  await expect('untrusted origin rejected',await request(body,{...headers,Origin:'https://example.com'}),403,'invalid_origin');
+ await expect('lookalike preview rejected',await request(body,{...headers,Origin:'https://showset-web-production.up.railway.app.example.com'}),403,'invalid_origin');
+ await expect('exact Railway origin accepted for validation',await request({}, {...headers,Origin:'https://showset-web-production.up.railway.app'}),422,'validation_failed');
  await expect('wrong content type rejected',await request(body,{...headers,'Content-Type':'text/plain'}),415,'invalid_content_type');
  await expect('invalid JSON rejected',await request('{'),400,'invalid_json');
  await expect('oversize rejected',await request({message:'a'.repeat(33000)}),413,'invalid_payload_size');
