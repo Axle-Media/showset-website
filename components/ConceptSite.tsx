@@ -176,11 +176,14 @@ export function SiteLayout({
       replaceUpRightArrows(host);
       stopArrowWatch = watchUpRightArrows(host);
       dispose = mountConcept(host, optionsFor(latest.current));
+      document.documentElement.removeAttribute('data-showset-motion-boot');
     } catch (error) {
       console.error("SHOWSET interactive page failed; restoring static content", error);
       stopArrowWatch?.();
       stopArrowWatch = null;
       host.innerHTML = serverMarkup;
+      document.documentElement.removeAttribute('data-showset-motion-boot');
+      host.querySelector('[data-studio-motion="pending"]')?.removeAttribute('data-studio-motion');
       replaceUpRightArrows(host);
       host.dataset.caseMotion = "off";
       host.querySelector("#route-curtain")?.remove();
