@@ -24,7 +24,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async redirects() {
     return [
-      { source: '/:path*', has: [{type:'host',value:'www\\.showset\\.co\\.za'}], destination: 'https://showset.co.za/:path*', permanent: true },
+      { source: '/', has: [{type:'host',value:'www\\.showset\\.co\\.za'}], destination: 'https://showset.co.za/', permanent: true },
+      { source: '/:path+/', has: [{type:'host',value:'www\\.showset\\.co\\.za'}], destination: 'https://showset.co.za/:path+/', permanent: true },
       { source: '/work/behind-every-moment', destination: '/work/provault/', permanent: true },
       { source: '/work/atmosphere-is-everything', destination: '/work/the-amaze-ball/', permanent: true },
     ];
