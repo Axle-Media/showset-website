@@ -160,19 +160,44 @@ export function SiteLayout({
             });
           }
         });
-        host.replaceChildren(template.content);
+        // Bind the catalogue inside the inert template document before adopting
+        // it. Otherwise placeholder images can start fetching before responsive
+        // sources are assigned, competing with the already-rendered hero.
+        const prepared=template.content.ownerDocument.createElement("div");
+        prepared.append(template.content);
+        const context={catalog:{...catalog,[page.slug]:page},g,editor};
+        bindConcept(prepared,"home",context);
+        if(initialKey!=="home")bindConcept(prepared,initialKey,context);
+        // Retain the actual server-rendered image element and decoded resource
+        // on initial load where its source/selection is exactly the same.
+        // Preserve authored SSR image semantics and all responsive attributes.
+        if(initialMarkup&&!changingRoute){
+          const live=host.querySelector<HTMLElement>(".view.is-current");
+          const nextView=prepared.querySelector<HTMLElement>(".view.is-current");
+          if(live?.dataset.view===activeView&&nextView){
+            const liveImages=Array.from(live.querySelectorAll<HTMLImageElement>("img"));
+            const nextImages=Array.from(nextView.querySelectorAll<HTMLImageElement>("img"));
+            // Reuse only a matching active route image or picture; other DOM
+            // remains freshly bound to the runtime's expected state.
+            nextImages.forEach((image,i)=>{
+              const current=liveImages[i];
+              if(!current||!image.getAttribute("src")||current.getAttribute("src")!==image.getAttribute("src")||current.getAttribute("srcset")!==image.getAttribute("srcset")||current.getAttribute("sizes")!==image.getAttribute("sizes"))return;
+              const currentPicture=current.closest("picture"),nextPicture=image.closest("picture");
+              if(Boolean(currentPicture)!==Boolean(nextPicture))return;
+              if(currentPicture&&nextPicture){
+                if(currentPicture.querySelector("source")?.getAttribute("srcset")!==nextPicture.querySelector("source")?.getAttribute("srcset"))return;
+                nextPicture.replaceWith(currentPicture);
+              }else image.replaceWith(current);
+            });
+          }
+        }
+        host.style.cssText=prepared.style.cssText;
+        host.replaceChildren(...Array.from(prepared.childNodes));
       }
-      bindConcept(host, "home", {
-        catalog: { ...catalog, [page.slug]: page },
-        g,
-        editor,
-      });
-      if (initialKey !== "home")
-        bindConcept(host, initialKey, {
-          catalog: { ...catalog, [page.slug]: page },
-          g,
-          editor,
-        });
+      if(editor){
+        bindConcept(host,"home",{catalog:{...catalog,[page.slug]:page},g,editor});
+        if(initialKey!=="home")bindConcept(host,initialKey,{catalog:{...catalog,[page.slug]:page},g,editor});
+      }
       replaceUpRightArrows(host);
       stopArrowWatch = watchUpRightArrows(host);
       dispose = mountConcept(host, optionsFor(latest.current));
