@@ -43,6 +43,8 @@ const nextConfig: NextConfig = {
       ...['showset\\.co\\.za','www\\.showset\\.co\\.za'].map(value=>({ source: '/:path*', has: [{ type: 'host' as const, value }],
         headers: [{key:'Strict-Transport-Security',value:'max-age=86400'}] })),
       ...['/media/:path*','/fonts/:path*','/brand/:path*','/concept-12/:path*'].map(source=>({source,headers:[{key:'Cache-Control',value:'public, max-age=604800, stale-while-revalidate=86400'}]})),
+      // Only byte-addressed build derivatives are immutable. Editable originals retain the existing weekly policy.
+      { source: '/media/optimized/v3/:path*', headers: [{key:'Cache-Control',value:'public, max-age=31536000, immutable'}] },
       { source: '/:path*', has: [{ type: 'host', value: '.*\\.up\\.railway\\.app' }],
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ];
