@@ -60,13 +60,14 @@ fs.mkdirSync(out, { recursive: true });
     await p
       .getByLabel("Replace image", { exact: false })
       .setInputFiles("public/media/planning.webp");
-    await p.waitForFunction(() =>
-      document
-        .querySelector("iframe")
-        ?.contentDocument?.querySelector("#hero-photo>img")
-        ?.getAttribute("src")
-        ?.startsWith("blob:"),
-    );
+    // A responsive picture can retain an old source even when img.src changes.
+    // Require the browser to actually decode the uploaded original.
+    await p.waitForFunction(() => {
+      const image = document.querySelector("iframe")
+        ?.contentDocument?.querySelector("#hero-photo img");
+      return image?.getAttribute("src")?.startsWith("blob:") &&
+        image.currentSrc.startsWith("blob:") && image.naturalWidth > 0;
+    });
     await p.getByRole("button", { name: "Layout", exact: true }).click();
     await p
       .frameLocator("iframe")
@@ -76,7 +77,7 @@ fs.mkdirSync(out, { recursive: true });
     await p.getByRole("heading", { name: "Change this image" }).waitFor();
     await p.screenshot({ path: path.join(out, "replace-image-controls.png") });
     const canvas = p.frameLocator("iframe");
-    await canvas.locator(".desktop-navigation a").first().click();
+    await canvas.locator(".desktop-navigation > a.nav-text").first().click();
     await p
       .getByRole("heading", { name: "Header navigation", exact: true })
       .waitFor();
@@ -110,11 +111,9 @@ fs.mkdirSync(out, { recursive: true });
       }
     });
     await p.getByLabel("Link text", { exact: true }).first().blur();
-    await canvas
-      .locator(".desktop-navigation a")
-      .first()
-      .filter({ hasText: "Events editing test" })
-      .waitFor();
+    // The approved navigation now puts services in What We Do.
+    await canvas.locator("#nav-panel .nav-service-link").first()
+      .filter({ hasText: "Events editing test" }).waitFor({ state: "attached" });
     await p.screenshot({
       path: path.join(out, "navigation-editing-inert.png"),
     });
@@ -199,7 +198,7 @@ fs.mkdirSync(out, { recursive: true });
         ?.getAttribute("src")
         ?.startsWith("blob:"),
     );
-    await canvas.locator(".desktop-navigation a").first().click();
+    await canvas.locator(".desktop-navigation > a.nav-text").first().click();
     await p
       .getByRole("heading", { name: "Header navigation", exact: true })
       .waitFor();
@@ -211,7 +210,8 @@ fs.mkdirSync(out, { recursive: true });
     await p
       .getByRole("button", { name: "Interactive preview", exact: true })
       .click();
-    await canvas.locator(".desktop-navigation a").first().click();
+    await canvas.locator("#services-button").click();
+    await canvas.locator("#nav-panel .nav-service-link").first().click();
     await p
       .getByRole("heading", { name: "Events & Experiences", exact: false })
       .first()
