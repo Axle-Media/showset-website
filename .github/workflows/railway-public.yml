@@ -13,6 +13,8 @@ on:
       - 'Dockerfile'
       - 'scripts/**'
       - 'next.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
   workflow_dispatch:
 
 permissions:
@@ -97,7 +99,7 @@ jobs:
         run: |
           mkdir -p qa-results/launch
           status=0
-          npm audit --omit=dev --package-lock-only --audit-level=high --json > qa-results/launch/npm-audit.json || status=$?
+          npm audit --omit=dev --package-lock-only --audit-level=moderate --json > qa-results/launch/npm-audit.json || status=$?
           node -e 'const a=require("./qa-results/launch/npm-audit.json");console.log("DEPENDENCY_AUDIT "+JSON.stringify({counts:a.metadata?.vulnerabilities,findings:Object.values(a.vulnerabilities||{}).map(v=>({name:v.name,severity:v.severity,fixAvailable:v.fixAvailable})),error:a.error?.code}));'
           exit "$status"
       - name: Lighthouse desktop and mobile template baselines
