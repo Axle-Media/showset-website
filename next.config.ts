@@ -6,7 +6,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   async redirects() {
-    return [{ source: '/work/behind-every-moment', destination: '/work/provault/', permanent: true }];
+    return [
+      { source: '/work/behind-every-moment', destination: '/work/provault/', permanent: true },
+      { source: '/work/atmosphere-is-everything', destination: '/work/the-amaze-ball/', permanent: true },
+    ];
   },
   async headers() {
     return [
