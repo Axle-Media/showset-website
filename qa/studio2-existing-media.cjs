@@ -31,7 +31,8 @@ const fixture = require("node:path").resolve("public/brand/approved-wordmark.png
         const doc = document.querySelector("iframe")?.contentDocument;
         const images = [...(doc?.querySelectorAll(selector) || [])];
         return images.length > 0 && images.every((image) =>
-          image.getAttribute("src")?.startsWith("blob:")
+          image.getAttribute("src")?.startsWith("blob:") &&
+          image.currentSrc.startsWith("blob:") && image.naturalWidth > 0
         );
       }, selector);
     };
@@ -61,7 +62,7 @@ const fixture = require("node:path").resolve("public/brand/approved-wordmark.png
       '[data-case-chapter="0"] .case-chapter-photo img, [data-case-story-image="0"] img'
     );
     await replace("Edit image: Gallery photograph 2", '[data-case-image="1"] img');
-    await replace("Edit image: Opening photograph", ".case-opening-first > img");
+    await replace("Edit image: Opening photograph", ".case-opening-first > img, .case-opening-first > picture > img");
     // Portfolio cards use the linked case's photograph as their only owner.
     await choosePage("/our-work/");
     await page.waitForFunction(() =>
