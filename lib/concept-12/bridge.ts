@@ -429,7 +429,7 @@ export function bindConcept(
         const journey = scope.querySelector<HTMLElement>("[data-studio-storyboard]");
         if (journey) {
           journey.innerHTML = s.items.map((item, index) =>
-            `<article class="studio-storyboard-chapter"><figure class="studio-storyboard-shot" data-studio-shot="${index}"><img src="${escape(safeHref(item.image || "/media/planning.webp"))}" alt="${escape(item.title)} at SHOWSET" loading="lazy" decoding="async"></figure><div class="studio-storyboard-copy"><h3>${rich(item.title)}</h3><p>${rich(item.description)}</p></div></article>`
+            `<article class="studio-storyboard-chapter"><figure class="studio-storyboard-shot" data-studio-shot="${index}"><img src="${escape(safeHref(item.image || "/media/planning.webp"))}" alt="${escape(item.title)} at Showset" loading="lazy" decoding="async"></figure><div class="studio-storyboard-copy"><h3>${rich(item.title)}</h3><p>${rich(item.description)}</p></div></article>`
           ).join("");
         }
       }
