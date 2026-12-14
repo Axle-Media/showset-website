@@ -46,7 +46,7 @@ const sections=[
  ['Studio and contact',canonicalPages.filter(page=>['/our-studio/','/our-work/','/contact/'].includes(page.route))],
  ['Portfolio projects',canonicalPages.filter(page=>page.route.startsWith('/work/'))],
 ];
-const llms=['# Showset','','> '+tidy(home.seo.description),'',entry(home),'',
+const llms=['# Showset','','> '+tidy(home.seo.description),'','Based in Cape Town, South Africa. Services: events and experiences, creative and design, digital and marketing, content and production.','',entry(home),'',
  ...sections.flatMap(([title,items])=>['## '+title,'',...items.map(entry),'']),
  '## Optional','','- [Privacy Policy]('+absolute('/privacy-policy/')+'): Personal information and privacy practices.',
  '- [Terms & Conditions]('+absolute('/terms-and-conditions/')+'): Website usage and terms.',''].join('\n');
