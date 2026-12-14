@@ -16,7 +16,7 @@ const routes=[...new Set([...Object.values(require('../content/pages.json')).map
 const out='qa-results/launch';
 fs.mkdirSync(out,{recursive:true});
 const report={security:[],routes:[],accessibility:[],issues:[]};
-const check=(label,pass,detail)=>{report.security.push({label,pass:!!pass,detail});console.log((pass?'PASS ':'FAIL ')+label)};
+const check=(label,pass,detail)=>{report.security.push({label,pass:!!pass,detail});console.log((pass?'PASS ':'FAIL ')+label+(detail!==undefined?' '+JSON.stringify(detail):''))};
 const cleanURL=value=>{try{const u=new URL(value);return u.origin+u.pathname}catch{return String(value).split('?')[0].slice(0,100)}};
 async function security(){
  const home=await fetch(base+'/');
@@ -29,6 +29,12 @@ async function security(){
  check('canonical host HSTS',/max-age=86400/.test(prod.headers['strict-transport-security']||''));
  const www=await hostRequest('/our-studio/','www.showset.co.za');
  check('www redirect preserves path',www.status===308&&www.headers.location==='https://showset.co.za/our-studio/',{status:www.status,location:www.headers.location});
+ for(const [path,expected] of [['/','https://showset.co.za/'],['/work/provault/?utm_source=linkedin','https://showset.co.za/work/provault/?utm_source=linkedin']]){
+  const r=await hostRequest(path,'www.showset.co.za');
+  check('www redirect '+path,r.status===308&&r.headers.location===expected,{status:r.status,location:r.headers.location});
+ }
+ const apex=await hostRequest('/our-studio/','showset.co.za');
+ check('canonical domain does not redirect',apex.status===200,{status:apex.status,location:apex.headers.location});
  const preview=await hostRequest('/','showset-web-production.up.railway.app');
  check('preview noindex',/noindex/.test(preview.headers['x-robots-tag']||''));
  const health=await fetch(base+'/api/health/');
