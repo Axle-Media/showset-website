@@ -60,7 +60,7 @@
 .legal-page .legal-body h3 {font-size:18px!important;line-height:1.35!important;margin:29px 0 12px;color:var(--ice);}
 .legal-page .legal-body ul {padding-left:24px;margin:0 0 20px;}
 .legal-page .legal-body li {padding-left:5px;margin-bottom:8px;}
-.legal-page .legal-body a {color:var(--teal);text-underline-offset:3px;}
+.legal-page .legal-body a {color:var(--teal);text-decoration:underline!important;text-underline-offset:3px;}
 @media (max-width:900px) {
   .legal-page .legal-hero {padding-top:150px;}
 }
