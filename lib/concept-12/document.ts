@@ -7,7 +7,7 @@ import markup from "./markup.json";
 import services from "./data.json";
 import cases from "./caseStudies.json";
 import { bindConcept, routeKeys, keyForRoute } from "./bridge";
-import { populateCategory, populateCaseStudy, selectCurrentView } from "./route-content";
+import { populateCategory, populateCaseStudy, selectCurrentView, normalizePublicLinks } from "./route-content";
 /** Build-time only: the browser receives route-specific HTML, not a DOM parser. */
 export function conceptDocument(page: PageData, g: Globals): string {
   const { document } = parseHTML("<!doctype html><html><body><div id=ssr-host></div></body></html>");
@@ -32,6 +32,7 @@ export function conceptDocument(page: PageData, g: Globals): string {
     const key = anchor.getAttribute("href")!.slice(1);
     if (paths[key]) anchor.setAttribute("href", paths[key]);
   });
+  normalizePublicLinks(host, paths);
   // No-JS visitors get the same second-scene content without inert scroll controls.
   const second=host.querySelector("#hero-second");
   if(second){
