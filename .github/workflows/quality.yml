@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Typecheck, content checks, static build
+    name: Typecheck, content checks, standalone build
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -34,57 +34,124 @@ jobs:
         run: npm run check:seo
       - name: Scalable case-study portfolio regression
         run: node qa/portfolio-growth.cjs
-      - name: Static Next.js build
+      - name: Generate production media and discovery assets
+        run: |
+          node scripts/generate-responsive-media.mjs
+          node scripts/generate-public-discovery.mjs
+      - name: Standalone Next.js build
+        env:
+          NEXT_PUBLIC_SHOWSET_CONTACT_ENDPOINT: /api/contact.php
+          RAILWAY_GIT_COMMIT_SHA: ${{ github.sha }}
         run: npm run build
       - name: Browser acceptance checks (homepage, cases, services and Studio)
         run: |
           npm install --no-save --no-package-lock playwright
           npx playwright install --with-deps chromium
-          python3 -m http.server 3001 --directory out >/tmp/showset-qa-server.log 2>&1 &
+          test -f .next/standalone/server.js
+          mkdir -p .next/standalone/.next
+          cp -a .next/static .next/standalone/.next/static
+          cp -a public .next/standalone/public
+          NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3001 node .next/standalone/server.js >/tmp/showset-qa-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" || true' EXIT
-          for attempt in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:3001/ >/dev/null; then break; fi
+          ready=0
+          for attempt in $(seq 1 45); do
+            if curl --fail --silent http://127.0.0.1:3001/ -o /tmp/showset-qa-home.html; then ready=1; break; fi
             sleep 1
           done
+          if [ "$ready" -ne 1 ]; then cat /tmp/showset-qa-server.log; exit 1; fi
+          grep -q 'concept-12-root' /tmp/showset-qa-home.html
+          # Ensure a browser can hydrate the real runtime before running suites.
+          SHOWSET_BASE_URL=http://127.0.0.1:3001 node - <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            try{
+              const page=await browser.newPage();
+              page.on('pageerror',e=>console.error('PAGE ERROR',e.message));
+              const response=await page.goto(process.env.SHOWSET_BASE_URL+'/');
+              if(!response?.ok()) throw Error('Home returned '+response?.status());
+              await page.locator('[data-concept-ready="true"]').waitFor({state:'visible',timeout:30000});
+              console.log('Production-style server and browser hydration ready');
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
           # Run all browser suites, then fail if any failed. Do not mask failures.
           qa_status=0
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/mobile-tablet-audit.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/mobile-centre-alignment.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/mobile-hero-image-centre.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/event-format-row.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/studio-scroll-hero.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/studio-heading-alignment.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/closing-cta-parity.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/closing-cta-vertical-centre.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/directors-closing-cta.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/editorial-pages.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/heading-accent-lines.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/homepage-motion-parity.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/story-copy-balance.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/home-second-story-single-line.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/home-work-carousel.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/home-manifesto-stacked-layout.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/home-manifesto-vertical-centre.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/image-replacements.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/carousel-playback.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/header-navigation-alignment.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/instant-route-top.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/site-typography.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/button-interactions.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/footer-capability-hover.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/editorial-columns.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/case-related-descriptions.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/case-title-breaks.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/home-services-director-copy.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/services-heading-two-lines.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/service-experience.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/service-studio.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/service-lifecycle.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/service-motion-design.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/photo-headline-swipe.cjs || qa_status=1
-          SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/non-photo-headlines.cjs || qa_status=1
+          echo "PUBLIC_SUITE_BEGIN=qa/mobile-tablet-audit.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/mobile-tablet-audit.cjs; then echo "PUBLIC_SUITE_PASS=qa/mobile-tablet-audit.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/mobile-tablet-audit.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/mobile-centre-alignment.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/mobile-centre-alignment.cjs; then echo "PUBLIC_SUITE_PASS=qa/mobile-centre-alignment.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/mobile-centre-alignment.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/mobile-hero-image-centre.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/mobile-hero-image-centre.cjs; then echo "PUBLIC_SUITE_PASS=qa/mobile-hero-image-centre.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/mobile-hero-image-centre.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/event-format-row.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/event-format-row.cjs; then echo "PUBLIC_SUITE_PASS=qa/event-format-row.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/event-format-row.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/studio-scroll-hero.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/studio-scroll-hero.cjs; then echo "PUBLIC_SUITE_PASS=qa/studio-scroll-hero.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/studio-scroll-hero.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/studio-heading-alignment.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/studio-heading-alignment.cjs; then echo "PUBLIC_SUITE_PASS=qa/studio-heading-alignment.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/studio-heading-alignment.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/closing-cta-parity.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/closing-cta-parity.cjs; then echo "PUBLIC_SUITE_PASS=qa/closing-cta-parity.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/closing-cta-parity.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/closing-cta-vertical-centre.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/closing-cta-vertical-centre.cjs; then echo "PUBLIC_SUITE_PASS=qa/closing-cta-vertical-centre.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/closing-cta-vertical-centre.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/directors-closing-cta.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/directors-closing-cta.cjs; then echo "PUBLIC_SUITE_PASS=qa/directors-closing-cta.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/directors-closing-cta.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/editorial-pages.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/editorial-pages.cjs; then echo "PUBLIC_SUITE_PASS=qa/editorial-pages.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/editorial-pages.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/heading-accent-lines.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/heading-accent-lines.cjs; then echo "PUBLIC_SUITE_PASS=qa/heading-accent-lines.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/heading-accent-lines.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/homepage-motion-parity.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/homepage-motion-parity.cjs; then echo "PUBLIC_SUITE_PASS=qa/homepage-motion-parity.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/homepage-motion-parity.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/story-copy-balance.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/story-copy-balance.cjs; then echo "PUBLIC_SUITE_PASS=qa/story-copy-balance.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/story-copy-balance.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/home-second-story-single-line.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/home-second-story-single-line.cjs; then echo "PUBLIC_SUITE_PASS=qa/home-second-story-single-line.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/home-second-story-single-line.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/home-work-carousel.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/home-work-carousel.cjs; then echo "PUBLIC_SUITE_PASS=qa/home-work-carousel.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/home-work-carousel.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/home-manifesto-stacked-layout.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/home-manifesto-stacked-layout.cjs; then echo "PUBLIC_SUITE_PASS=qa/home-manifesto-stacked-layout.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/home-manifesto-stacked-layout.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/home-manifesto-vertical-centre.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/home-manifesto-vertical-centre.cjs; then echo "PUBLIC_SUITE_PASS=qa/home-manifesto-vertical-centre.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/home-manifesto-vertical-centre.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/image-replacements.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/image-replacements.cjs; then echo "PUBLIC_SUITE_PASS=qa/image-replacements.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/image-replacements.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/carousel-playback.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/carousel-playback.cjs; then echo "PUBLIC_SUITE_PASS=qa/carousel-playback.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/carousel-playback.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/header-navigation-alignment.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/header-navigation-alignment.cjs; then echo "PUBLIC_SUITE_PASS=qa/header-navigation-alignment.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/header-navigation-alignment.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/instant-route-top.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/instant-route-top.cjs; then echo "PUBLIC_SUITE_PASS=qa/instant-route-top.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/instant-route-top.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/site-typography.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/site-typography.cjs; then echo "PUBLIC_SUITE_PASS=qa/site-typography.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/site-typography.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/button-interactions.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/button-interactions.cjs; then echo "PUBLIC_SUITE_PASS=qa/button-interactions.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/button-interactions.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/footer-capability-hover.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/footer-capability-hover.cjs; then echo "PUBLIC_SUITE_PASS=qa/footer-capability-hover.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/footer-capability-hover.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/editorial-columns.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/editorial-columns.cjs; then echo "PUBLIC_SUITE_PASS=qa/editorial-columns.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/editorial-columns.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/case-related-descriptions.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/case-related-descriptions.cjs; then echo "PUBLIC_SUITE_PASS=qa/case-related-descriptions.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/case-related-descriptions.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/case-title-breaks.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/case-title-breaks.cjs; then echo "PUBLIC_SUITE_PASS=qa/case-title-breaks.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/case-title-breaks.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/home-services-director-copy.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/home-services-director-copy.cjs; then echo "PUBLIC_SUITE_PASS=qa/home-services-director-copy.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/home-services-director-copy.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/services-heading-two-lines.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/services-heading-two-lines.cjs; then echo "PUBLIC_SUITE_PASS=qa/services-heading-two-lines.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/services-heading-two-lines.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/service-experience.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/service-experience.cjs; then echo "PUBLIC_SUITE_PASS=qa/service-experience.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/service-experience.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/service-studio.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/service-studio.cjs; then echo "PUBLIC_SUITE_PASS=qa/service-studio.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/service-studio.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/service-lifecycle.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/service-lifecycle.cjs; then echo "PUBLIC_SUITE_PASS=qa/service-lifecycle.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/service-lifecycle.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/service-motion-design.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/service-motion-design.cjs; then echo "PUBLIC_SUITE_PASS=qa/service-motion-design.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/service-motion-design.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/photo-headline-swipe.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/photo-headline-swipe.cjs; then echo "PUBLIC_SUITE_PASS=qa/photo-headline-swipe.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/photo-headline-swipe.cjs"; qa_status=1; fi
+          echo "PUBLIC_SUITE_BEGIN=qa/non-photo-headlines.cjs"
+          if SHOWSET_BASE_URL=http://127.0.0.1:3001 SHOWSET_PLAYWRIGHT_CHANNEL=chromium node qa/non-photo-headlines.cjs; then echo "PUBLIC_SUITE_PASS=qa/non-photo-headlines.cjs"; else echo "PUBLIC_SUITE_FAIL=qa/non-photo-headlines.cjs"; qa_status=1; fi
           exit "$qa_status"
+      - name: Standalone server diagnostics
+        if: always()
+        run: test ! -f /tmp/showset-qa-server.log || cat /tmp/showset-qa-server.log
       - name: Archive browser QA results
         if: always()
         uses: actions/upload-artifact@v4
