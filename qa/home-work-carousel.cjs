@@ -159,7 +159,7 @@ const width=1440;
   const homePreview=previewPage.locator('#case-rail > [data-case-slide]');
   ck('Studio preview picks up a modified case opening image',await homePreview.nth(1).locator('img').getAttribute('src')==='/media/cases/production-hero.webp');
   ck('Future case uses its own opening image on Home',await homePreview.nth(3).locator('img').getAttribute('src')==='/media/cases/identity-hero.webp');
-  ck('Future homepage card keeps its project name and period',(await homePreview.nth(3).getAttribute('aria-label'))==='Explore creative study: '+next.title&&await homePreview.nth(3).locator('h3 .teal-dot').count()===1);
+  ck('Future homepage card keeps its project name and period',(await homePreview.nth(3).getAttribute('aria-label'))===null&&(await homePreview.nth(3).locator('h3').textContent()).replace(/\s+/g,' ').includes(next.title.replace(/[.!?]$/,''))&&await homePreview.nth(3).locator('h3 .teal-dot').count()===1);
   ck('Studio Our Work headline propagates to Home',(await homePreview.nth(1).locator('h3').innerText()).replace(/\s+/g,' ').trim()==='A fresh identity. Rooted in nature.');
   ck('Studio Our Work description propagates to Home',(await homePreview.nth(1).locator('.case-story p').innerText()).trim()===editedElmboog.description);
   const editedHomeTitle=(await homePreview.nth(1).locator('h3').innerText()).replace(/\s+/g,' ').trim();
