@@ -177,16 +177,18 @@ jobs:
             if curl --fail --silent http://127.0.0.1:3002/studio/next/ >/dev/null; then break; fi
             sleep 1
           done
-          node qa/studio2-builder.cjs
-          node qa/studio2-selection.cjs
-          node qa/studio2-existing-media.cjs
-          node qa/studio2-existing-text.cjs
-          node qa/studio2-template-sections.cjs
-          node qa/studio2-native-rebuild.cjs
-          node qa/studio2-native-editorial.cjs
-          node qa/studio2-recovery.cjs
-          node qa/studio2-motion.cjs
-          node qa/studio2-touch.cjs
+          # Exercise all browser suites even when one fails, then fail the gate.
+          qa_status=0
+          for suite in qa/studio2-builder.cjs qa/studio2-selection.cjs qa/studio2-existing-media.cjs qa/studio2-existing-text.cjs qa/studio2-template-sections.cjs qa/studio2-native-rebuild.cjs qa/studio2-native-editorial.cjs qa/studio2-recovery.cjs qa/studio2-motion.cjs qa/studio2-touch.cjs; do
+            echo "STUDIO_SUITE_BEGIN=$suite"
+            if node "$suite"; then
+              echo "STUDIO_SUITE_PASS=$suite"
+            else
+              echo "STUDIO_SUITE_FAIL=$suite"
+              qa_status=1
+            fi
+          done
+          exit "$qa_status"
       - name: Archive Studio screenshots and recordings
         if: always()
         uses: actions/upload-artifact@v4
