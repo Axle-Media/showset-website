@@ -47,7 +47,7 @@ export default function RootLayout({
   return (
     <html lang="en-GB" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{__html:`try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.setAttribute("data-showset-motion-boot","");setTimeout(()=>document.documentElement.removeAttribute("data-showset-motion-boot"),5000)}}catch{}`}} />
+        <script dangerouslySetInnerHTML={{__html:`try{history.scrollRestoration="manual";if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.setAttribute("data-showset-motion-boot","");setTimeout(()=>document.documentElement.removeAttribute("data-showset-motion-boot"),5000)}}catch{}`}} />
         <link
           rel="preload"
           href="/fonts/showset-0.woff2"
