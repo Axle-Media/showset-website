@@ -95,6 +95,17 @@ jobs:
           PY
           git add app/layout.tsx components/ConceptSite.tsx lib/concept-12/bridge.ts vercel.json
           test -z "$(git diff --name-only --diff-filter=U)"
+          # Clean inherited whitespace without changing Markdown line breaks or QA logic.
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("docs/STUDIO_2_AUDIT_2026-10-29.md")
+          p.write_text("\n".join(line[:-2]+"\\" if line.endswith("  ") else line.rstrip() for line in p.read_text().splitlines())+"\n")
+          p=Path("docs/STUDIO_2_HANDOVER.md")
+          p.write_text(p.read_text().rstrip()+"\n")
+          p=Path("qa/studio2-model.cjs")
+          p.write_text("\n".join(line.rstrip() for line in p.read_text().splitlines())+"\n")
+          PY
+          git add docs/STUDIO_2_AUDIT_2026-10-29.md docs/STUDIO_2_HANDOVER.md qa/studio2-model.cjs
           git diff --cached --check
           git diff --cached --exit-code -- content/pages.json content/globals.json Dockerfile package-lock.json
           grep -q 'suppressSubmissions' lib/concept-12/runtime.js
