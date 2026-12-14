@@ -1,8 +1,11 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { parseHTML } from 'linkedom';
+import { normalizePublicLinks } from '../lib/concept-12/route-content.js';
 
 const pages = JSON.parse(readFileSync(new URL('../content/pages.json', import.meta.url), 'utf8'));
 const routes = new Set();
+const titles = new Set();
 
 for (const [key, page] of Object.entries(pages)) {
   assert.equal(page.slug, key, `Page slug mismatch: ${key}`);
@@ -12,8 +15,23 @@ for (const [key, page] of Object.entries(pages)) {
   const title = page.seo?.title?.trim() || '';
   const description = page.seo?.description?.trim() || '';
   assert(title.length >= 4, `Missing SEO title: ${key}`);
+  const finalTitle = title.includes('SHOWSET') ? title : `${title} | SHOWSET`;
+  assert(!titles.has(finalTitle), `Duplicate SEO title: ${key}`);
+  titles.add(finalTitle);
+  if (key === 'home') {
+    assert(finalTitle.length >= 50 && finalTitle.length <= 60, 'Homepage title must be concise and descriptive');
+    assert(/Cape Town/i.test(finalTitle) && /events/i.test(finalTitle) && /creative agency/i.test(finalTitle), 'Homepage title must describe agency and location');
+  }
   assert(description.length >= 75 && description.length <= 300,
     `SEO description must be 75–300 characters: ${key} (${description.length})`);
   assert(!description.includes('—'), `Unapproved em dash in SEO description: ${key}`);
 }
 console.log(`Validated SEO metadata and unique routes for ${Object.keys(pages).length} SHOWSET pages.`);
+
+const { document } = parseHTML('<a href="/contact">Contact</a><a href="/privacy-policy#cookies">Privacy</a><a href="/contact?source=site#contact-form">Form</a><a href="/contact/">Canonical</a><a href="/api/contact">API</a><a href="/media/photo.webp">Media</a><a href="https://example.com/contact">External</a><a href="#contact">Fragment</a>');
+normalizePublicLinks(document, {contact:'/contact/'});
+assert.deepEqual(Array.from(document.querySelectorAll('a'), a => a.getAttribute('href')), [
+  '/contact/', '/privacy-policy/#cookies', '/contact/?source=site#contact-form', '/contact/',
+  '/api/contact', '/media/photo.webp', 'https://example.com/contact', '#contact',
+], 'Canonical link normalisation must preserve fragments, queries and non-page URLs');
+console.log('Canonical internal-link regression checks passed.');
