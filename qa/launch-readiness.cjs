@@ -1,0 +1,113 @@
+const {chromium,webkit,devices}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const base=process.env.SHOWSET_BASE_URL||'http://127.0.0.1:3000';
+const routes=[...new Set([...Object.values(require('../content/pages.json')).map(p=>p.route),'/privacy-policy/','/terms-and-conditions/'])];
+const out='qa-results/launch';
+fs.mkdirSync(out,{recursive:true});
+const report={security:[],routes:[],accessibility:[],issues:[]};
+const check=(label,pass,detail)=>{report.security.push({label,pass:!!pass,detail});console.log((pass?'PASS ':'FAIL ')+label)};
+const cleanURL=value=>{try{const u=new URL(value);return u.origin+u.pathname}catch{return String(value).split('?')[0].slice(0,100)}};
+async function security(){
+ const home=await fetch(base+'/');
+ check('CSP report-only',home.headers.has('content-security-policy-report-only'));
+ check('nosniff',home.headers.get('x-content-type-options')==='nosniff');
+ check('frame protection',home.headers.get('x-frame-options')==='SAMEORIGIN');
+ check('referrer policy',!!home.headers.get('referrer-policy'));
+ check('no powered-by header',!home.headers.has('x-powered-by'));
+ const prod=await fetch(base+'/',{headers:{host:'showset.co.za'},redirect:'manual'});
+ check('canonical host HSTS',/max-age=86400/.test(prod.headers.get('strict-transport-security')||''));
+ const www=await fetch(base+'/our-studio/',{headers:{host:'www.showset.co.za'},redirect:'manual'});
+ check('www redirect preserves path',www.status===308&&www.headers.get('location')==='https://showset.co.za/our-studio/',{status:www.status,location:www.headers.get('location')});
+ const preview=await fetch(base+'/',{headers:{host:'showset-web-production.up.railway.app'},redirect:'manual'});
+ check('preview noindex',/noindex/.test(preview.headers.get('x-robots-tag')||''));
+ const health=await fetch(base+'/api/health/');
+ check('liveness',health.status===200&&JSON.stringify(await health.json())==='{"status":"ok"}');
+ check('health not cached',/no-store/.test(health.headers.get('cache-control')||''));
+ const config=await fetch(base+'/api/analytics-config/');
+ check('non-public host analytics disabled',(await config.json()).measurementId===null);
+ for(const target of ['/studio/','/studio-preview/','/local-studio-backup.html','/.env','/.env.local','/.git/config','/package.json','/package-lock.json','/api/studio/','/api/credentials/']){
+  const r=await fetch(base+target,{redirect:'manual'});
+  check('private path not exposed '+target,[403,404,308].includes(r.status)&&!(r.status===308&&((await fetch(new URL(r.headers.get('location'),base))).status===200)),r.status);
+ }
+ const sitemap=await (await fetch(base+'/sitemap.xml')).text();
+ const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>x[1]);
+ check('canonical sitemap inventory',urls.length===routes.length-1&&new Set(urls).size===urls.length,urls.length);
+ const robots=await (await fetch(base+'/robots.txt')).text();
+ check('public crawl and API exclusion',robots.includes('Allow: /')&&robots.includes('Disallow: /api/')&&robots.includes('https://showset.co.za/sitemap.xml'));
+}
+async function browse(profile){
+ const browser=await profile.engine.launch({headless:true});
+ try{
+  for(const route of routes){
+   const context=await browser.newContext({...profile.options,reducedMotion:'reduce'});
+   await context.addInitScript(()=>{
+    window.__audit={csp:[],lcp:0,cls:0,longTasks:0};
+    document.addEventListener('securitypolicyviolation',e=>{let uri=e.blockedURI;try{const u=new URL(uri);uri=u.origin+u.pathname}catch{};window.__audit.csp.push({directive:e.effectiveDirective,blocked:uri,disposition:e.disposition})});
+    for(const type of ['largest-contentful-paint','layout-shift','longtask']){
+     try{new PerformanceObserver(list=>{for(const e of list.getEntries()){
+      if(type==='largest-contentful-paint')window.__audit.lcp=e.startTime;
+      else if(type==='layout-shift'&&!e.hadRecentInput)window.__audit.cls+=e.value;
+      else if(type==='longtask')window.__audit.longTasks++;
+     }}).observe({type,buffered:true})}catch{}
+    }
+   });
+   const page=await context.newPage();
+   const errors=[];
+   page.on('pageerror',e=>errors.push(String(e).slice(0,160)));
+   try{
+    const response=await page.goto(base+route,{waitUntil:'load',timeout:30000});
+    assert.equal(response.status(),200);
+    if(!route.endsWith('-policy/')&&!route.endsWith('-conditions/'))await page.locator('.concept-12-root[data-concept-ready=true]').waitFor({timeout:15000});
+    await page.evaluate(()=>document.fonts.ready);
+    await page.waitForTimeout(250);
+    const metrics=await page.evaluate(()=>{
+     const nav=performance.getEntriesByType('navigation')[0];
+     const resources=performance.getEntriesByType('resource');
+     const size=filter=>Math.round(resources.filter(filter).reduce((sum,r)=>sum+r.transferSize,0));
+     const current=document.querySelector('.view.is-current')||document.querySelector('main')||document.body;
+     const h1=[...current.querySelectorAll('h1')].filter(el=>el.getClientRects().length).length;
+     return {...window.__audit,ttfb:nav.responseStart,dcl:nav.domContentLoadedEventEnd,resources:resources.length,totalBytes:size(()=>true),scriptBytes:size(r=>r.initiatorType==='script'||/\.js(?:\?|$)/.test(r.name)),imageBytes:size(r=>r.initiatorType==='img'),h1,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,canonical:document.querySelector('link[rel=canonical]')?.href}
+    });
+    const expected='https://showset.co.za'+(route==='/services/'?'/':route);
+    if(metrics.h1!==1||metrics.overflow>2||metrics.canonical!==expected||errors.length)report.issues.push({profile:profile.name,route,metrics,errors});
+    report.routes.push({profile:profile.name,route,...metrics});
+    console.log('ROUTE '+JSON.stringify({profile:profile.name,route,lcp:Math.round(metrics.lcp),cls:metrics.cls,bytes:metrics.totalBytes,csp:metrics.csp.length,h1:metrics.h1}));
+    if(profile.name==='desktop'){
+     await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+     const violations=await page.evaluate(async()=>{
+      const result=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']},resultTypes:['violations']});
+      return result.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary})).slice(0,12)}))
+     });
+     report.accessibility.push({route,violations});
+     console.log('AXE '+JSON.stringify({route,violations:violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length,targets:v.nodes.slice(0,3).map(n=>n.target)}))}));
+    }
+    if(route==='/'||route==='/our-studio/'||route==='/contact/'){
+     // Keyboard focus and equivalent consent choices (no actual Google calls).
+     const panel=page.getByRole('region',{name:'Your privacy.'});
+     if(await panel.count()){
+      await panel.getByRole('button',{name:'Decline',exact:true}).focus();
+      assert(await panel.getByRole('button',{name:'Decline',exact:true}).evaluate(el=>el===document.activeElement));
+      await page.keyboard.press('Enter');
+      assert.equal(await panel.count(),0);
+     }
+    }
+   }catch(e){report.issues.push({profile:profile.name,route,error:String(e)});console.log('FAIL '+profile.name+' '+route+' '+String(e))}
+   finally{await context.close()}
+  }
+ }finally{await browser.close()}
+}
+(async()=>{
+ try{
+  await security();
+  for(const profile of [{name:'desktop',engine:chromium,options:{viewport:{width:1440,height:900}}},{name:'iphone',engine:webkit,options:{...devices['iPhone 13']}}])await browse(profile);
+ }finally{fs.writeFileSync(path.join(out,'readiness.json'),JSON.stringify(report,null,2))}
+ const csp=report.routes.flatMap(r=>r.csp.map(c=>({route:r.route,profile:r.profile,...c})));
+ const axe=report.accessibility.flatMap(r=>r.violations.map(v=>({route:r.route,id:v.id,impact:v.impact,targets:v.nodes.slice(0,3).map(n=>n.target)})));
+ console.log('LAUNCH_SUMMARY '+JSON.stringify({securityPassed:report.security.filter(x=>x.pass).length,securityTotal:report.security.length,routes:report.routes.length,accessibilityFindings:axe.length,critical:axe.filter(x=>x.impact==='critical').length,serious:axe.filter(x=>x.impact==='serious').length,cspFindings:csp.length,issues:report.issues}));
+ console.log('CSP_SUMMARY '+JSON.stringify(csp.slice(0,30)));
+ assert(report.security.every(x=>x.pass),'Launch security assertions failed');
+ assert.equal(report.issues.length,0,'Public route assertions failed');
+ assert.equal(axe.filter(x=>x.impact==='critical').length,0,'Critical accessibility violations require remediation');
+})().catch(e=>{console.error(e);process.exitCode=1});
