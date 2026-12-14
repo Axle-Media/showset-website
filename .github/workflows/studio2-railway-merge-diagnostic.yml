@@ -106,7 +106,12 @@ jobs:
           p.write_text("\n".join(line.rstrip() for line in p.read_text().splitlines())+"\n")
           PY
           git add docs/STUDIO_2_AUDIT_2026-10-29.md docs/STUDIO_2_HANDOVER.md qa/studio2-model.cjs
+          # The Actions token cannot update workflow files. Preserve the exact
+          # deployed workflow; the authorised GitHub integration will add the
+          # combined test workflow in a separate reviewed commit.
+          git restore --source=8d2d34aa36f46f9d556210ab9aed37eb476eaabf --staged --worktree -- .github/workflows/quality.yml
           git diff --cached --check
+          git diff --cached --exit-code -- .github/workflows/
           git diff --cached --exit-code -- content/pages.json content/globals.json Dockerfile package-lock.json
           grep -q 'suppressSubmissions' lib/concept-12/runtime.js
           git commit -m "Reconcile Studio 2.0 with approved Railway public release"
