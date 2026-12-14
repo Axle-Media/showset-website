@@ -15,6 +15,7 @@ on:
       - 'next.config.ts'
       - 'package.json'
       - 'package-lock.json'
+      - 'docs/LAUNCH-READINESS.md'
   workflow_dispatch:
 
 permissions:
