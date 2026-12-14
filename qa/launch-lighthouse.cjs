@@ -26,9 +26,9 @@ for(const profile of ['mobile','desktop']){
   const scores=Object.fromEntries(Object.entries(data.categories||{}).map(([k,v])=>[k,Math.round((v.score??0)*100)]));
   const metrics=Object.fromEntries(['largest-contentful-paint','cumulative-layout-shift','total-blocking-time','speed-index','first-contentful-paint'].map(k=>[k,data.audits[k]?.numericValue??null]));
   const issues=Object.values(data.audits||{}).filter(x=>x.scoreDisplayMode==='numeric'&&x.score!==null&&x.score<.9).sort((a,b)=>a.score-b.score).slice(0,8).map(x=>({id:x.id,displayValue:x.displayValue,score:x.score}));
-  const details=Object.fromEntries(['lcp-breakdown-insight','lcp-discovery-insight','cls-culprits-insight','largest-contentful-paint-element','render-blocking-insight'].filter(k=>data.audits[k]?.details).map(k=>[k,data.audits[k].details]));
+  const details=Object.fromEntries(['lcp-breakdown-insight','lcp-discovery-insight','cls-culprits-insight','largest-contentful-paint-element','render-blocking-insight','network-dependency-tree-insight','image-delivery-insight','cache-insight'].filter(k=>data.audits[k]?.details).map(k=>[k,data.audits[k].details]));
   fs.writeFileSync(path.join(dir,name+'-diagnostics.json'),JSON.stringify(details,null,2));
-  if(profile==='mobile'&&scores.performance<90)console.log('PERFORMANCE_DIAGNOSTICS '+JSON.stringify({route,details}).slice(0,18000));
+  if(profile==='mobile'&&(scores.performance<90||route==='/'||route==='/our-work/'))console.log('PERFORMANCE_DIAGNOSTICS '+JSON.stringify({route,details}).slice(0,18000));
   results.push({profile,route,scores,metrics,issues,runtimeError:data.runtimeError?.code||null});
   console.log('LIGHTHOUSE '+JSON.stringify(results.at(-1)));
  }
