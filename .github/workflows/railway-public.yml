@@ -16,6 +16,8 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'docs/LAUNCH-READINESS.md'
+  pull_request:
+    branches: [deploy/railway-node]
   workflow_dispatch:
 
 permissions:
@@ -78,6 +80,8 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright axe-core lighthouse
           npx playwright install --with-deps chromium webkit
+      - name: Validate SEO source and canonical link rules
+        run: npm run check:seo
       - name: Verify analytics privacy and event hooks (mocked)
         run: node qa/analytics-consent.cjs
       - name: Public route, metadata and performance checks
