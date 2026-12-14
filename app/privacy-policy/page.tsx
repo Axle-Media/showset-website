@@ -11,6 +11,7 @@ export default function PrivacyPolicyPage() {
       firstLine="Privacy"
       accentLine="Policy"
       compactTitle
+      updated="14 December 2026"
       summary="Your information matters. This policy explains what we collect, why we use it and how you can exercise your rights."
     >
       <section className="legal-section" id="who-we-are">
@@ -34,7 +35,7 @@ export default function PrivacyPolicyPage() {
 
       <section className="legal-section" id="how-we-collect-it">
         <h2>How we collect it</h2>
-        <p>We receive information directly from you when you email, phone, message us, request a proposal or work with us. The website contact experience may prepare an email for you to review and send using your own email application. Preparing that email alone does not send your enquiry to us.</p>
+        <p>We receive information directly from you when you email, phone, message us, request a proposal or work with us. When you submit the website contact form, our hosting service processes the information you provide and sends the enquiry to our Google Workspace inbox through the Gmail API. We use it to respond to your enquiry and manage our business relationship. You may also contact us directly by email or telephone.</p>
         <p>We may also obtain limited technical data automatically through our hosting and security services, or information from platforms you use to communicate with us, such as social networks and business partners, where permitted by law.</p>
       </section>
 
@@ -61,7 +62,7 @@ export default function PrivacyPolicyPage() {
       <section className="legal-section" id="cookies">
         <h2>Cookies and analytics</h2>
         <p>Our website or its service providers may use cookies and similar technologies to support essential functionality, security, preferences and, where enabled, website analytics or marketing measurement. Not all categories necessarily operate on every visit.</p>
-        <p>Optional Google Analytics measurement is enabled only if you accept analytics cookies. You can decline or change your choice at any time. Your preference is saved on this device for up to 180 days. We do not use this integration for personalised advertising. You may also block or delete cookies in your browser.</p>
+        <p>Optional Google Analytics measurement is enabled only if you accept analytics cookies. You can decline or change your choice at any time. Your preference is saved on this device for up to 180 days. The integration measures page visits, general interactions, campaign attribution and successful enquiries. We do not intentionally send contact form contents, email addresses or telephone numbers to Google Analytics. We do not use this integration for personalised advertising. You may also block or delete cookies in your browser. See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses information from sites that use its services</a>.</p>
         <p><CookiePreferencesButton /></p>
       </section>
 
