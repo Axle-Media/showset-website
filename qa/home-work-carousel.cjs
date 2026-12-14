@@ -140,7 +140,9 @@ const width=1440;
   next.slug='future-creative-exploration';
   next.route='/work/future-creative-exploration/';
   next.title='Future creative exploration';
-  next.publishedAt='2026-10-28T16:00:00Z';
+  // Fixtures must be newer than the actual published catalogue, not a fixed historic date.
+  const latestPublished=Math.max(0,...Object.values(published).map(p=>Date.parse(p.publishedAt||'')).filter(Number.isFinite));
+  next.publishedAt=new Date(latestPublished+86400000).toISOString();
   next.caseExperience.openingImage='/media/cases/identity-hero.webp';
   published[next.slug]=next;
   for(const index of [published.home,published['our-work']]){
@@ -179,7 +181,7 @@ const width=1440;
    clone.slug='qa-new-story-'+i;
    clone.route='/work/'+clone.slug+'/';
    clone.title='QA new story '+i;
-   clone.publishedAt=new Date(Date.UTC(2026,9,28,18,0,i)).toISOString();
+   clone.publishedAt=new Date(Date.parse(next.publishedAt)+86400000+i*1000).toISOString();
    clone.caseExperience={...clone.caseExperience,demo:false,tags:[i%2?'Digital':'Events']};
    expanded[clone.slug]=clone;
   }
@@ -195,7 +197,7 @@ const width=1440;
   await expandedPage.locator('[data-work-more-button]').click();
   ck('Load more reveals six additional stories',await expandedPage.locator('.work-portfolio-card:visible').count()===12);
   await expandedPage.locator('[data-work-filter="Digital"]').click();
-  ck('Digital tag filter shows only matching studies',await expandedPage.locator('.work-portfolio-card:visible').count()===4 &&
+  ck('Digital tag filter shows only matching studies',await expandedPage.locator('.work-portfolio-card:visible').count()===Object.values(expanded).filter(p=>p.route.startsWith('/work/')&&p.caseExperience?.tags?.includes('Digital')).length &&
    await expandedPage.locator('.work-portfolio-card:visible').evaluateAll(nodes=>nodes.every(n=>n.dataset.workTags?.split('|').includes('Digital'))));
   ck('Filter change resets pagination and hides Load more',await expandedPage.locator('[data-work-more]').isHidden());
   await expandedPage.locator('[data-work-filter="all"]').click();
