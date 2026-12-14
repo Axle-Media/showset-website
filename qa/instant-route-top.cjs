@@ -66,7 +66,7 @@ const expectedHash='#discover';
   await assertTransition('Forward from deep Work to Studio','/our-studio/',()=>page.evaluate(()=>history.forward()));
 
   // Case-study cards use the same router, but have separate pinned scrolling scenes.
-  await page.goto(base+'/work/atmosphere-is-everything/');
+  await page.goto(base+'/work/the-amaze-ball/');
   await page.waitForSelector('[data-concept-ready="true"]');
   await deep();
   await assertTransition('Deep case study to related case','/work/made-to-be-remembered/',()=>page.locator('.case-related-card[href="/work/made-to-be-remembered/"]').click());
