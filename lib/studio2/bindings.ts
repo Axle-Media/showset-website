@@ -86,7 +86,7 @@ export function templateBindings(page: PageData): Binding[] {
       { id: "home-hero-button", name: "Primary action", kind: "button", selector: ".hero-links .solid-link", sectionId: hero.id, field: "buttonLabel", content: true },
       { id: "home-hero-secondary", name: "Secondary action", kind: "button", selector: ".hero-links .text-arrow-link", sectionId: hero.id, field: "secondaryLabel", secondary: true, content: true },
     );
-    image("home-hero-image", "Hero photograph", "#hero-photo>img", hero.id);
+    image("home-hero-image", "Hero photograph", "#hero-photo img", hero.id);
     // All seven original Home chapters are selectable for native styling.
     // Only the standard-flow editorial ones permit new pattern/motion layers.
     const chapters=[
@@ -255,10 +255,10 @@ export function templateBindings(page: PageData): Binding[] {
     });
     if (caseStory.openingImage)
       caseImage("case-opening-photo", "Opening photograph",
-        ".case-opening-first > img", {caseField:"openingImage"});
+        ".case-opening-first > img, .case-opening-first > picture > img", {caseField:"openingImage"});
     if (caseStory.secondImage)
       caseImage("case-second-photo", "Second opening photograph",
-        ".case-opening-second > img", {caseField:"secondImage"});
+        ".case-opening-second > img, .case-opening-second > picture > img", {caseField:"secondImage"});
     (["brief", "intention", "approach"] as const).forEach((key, i) => {
       if (!primaryChapterImage(caseStory[key])) return;
       caseImage("case-chapter-" + key + "-photo",
@@ -364,6 +364,21 @@ export function updateBinding(
     ),
   };
 }
+/** Local draft originals must win over the published responsive derivatives.
+ * Keep the picture wrapper (layout parity), but disable its old source candidates.
+ * This is preview-only; published originals are rebuilt by the release packager.
+ */
+export function applyDraftImage(image: HTMLImageElement, url: string): void {
+  if (!url) return;
+  if (image.parentElement?.tagName === "PICTURE") {
+    image.parentElement.querySelectorAll("source[srcset]").forEach(source =>
+      source.removeAttribute("srcset"));
+  }
+  for (const attr of ["srcset", "sizes", "data-image-placement", "width", "height"])
+    if (image.hasAttribute(attr)) image.removeAttribute(attr);
+  if (image.getAttribute("src") !== url) image.setAttribute("src", url);
+}
+
 export function applyTemplateOverrides(
   host: HTMLElement,
   page: PageData,
@@ -383,8 +398,8 @@ export function applyTemplateOverrides(
       target.dataset.builderNode = binding.id;
       if (binding.kind === "image") {
         const src = bindingContent(page, binding);
-        if (src.startsWith("asset:"))
-          (target as HTMLImageElement).src = urls[src.slice(6)] || "";
+        if (src.startsWith("asset:") && urls[src.slice(6)])
+          applyDraftImage(target as HTMLImageElement, urls[src.slice(6)]);
         if (override?.alt !== undefined)
           (target as HTMLImageElement).alt = override.alt;
       }
