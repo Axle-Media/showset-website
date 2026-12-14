@@ -20,6 +20,7 @@ export function conceptDocument(page: PageData, g: Globals): string {
   bindConcept(host as unknown as HTMLElement, "home", { catalog, g });
   if (key !== "home") bindConcept(host as unknown as HTMLElement, key, { catalog, g });
   selectCurrentView(host, key);
+  if (key === "studio" && g.motion.enabled) host.querySelector("[data-studio-hero-track]")?.setAttribute("data-studio-motion","pending");
   // Initial HTML has one meaningful route and primary heading. The browser engine
   // mounts the full inactive scene catalogue only after hydration, for its transitions.
   host.querySelectorAll(".view:not(.is-current)").forEach(view => view.remove());
