@@ -1,38 +1,105 @@
-name: Studio 2.0 Railway merge diagnostic
+name: Studio 2.0 Railway merge candidate
 on:
   push:
     branches: [fix/studio2-railway-reconcile-20261214]
 permissions:
-  contents: read
+  contents: write
 jobs:
-  inspect:
+  reconcile:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          persist-credentials: false
-      - name: Compare exact approved release with Studio
+      - name: Merge pinned sources and resolve four reviewed conflicts
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "SHOWSET integration QA"
           git config user.email "qa@example.invalid"
           git checkout --detach 8d2d34aa36f46f9d556210ab9aed37eb476eaabf
-          rc=0
-          git merge --no-commit --no-ff accec1d478fb1e78aa81a86c0a4440d036d626d9 || rc=$?
-          echo "MERGE_EXIT=$rc"
-          echo "CONFLICTS_BEGIN"
-          git diff --name-only --diff-filter=U
-          echo "CONFLICTS_END"
-          git diff --name-only --diff-filter=U | wc -l
-          echo "AUTO_MERGED_FILE_COUNT"
-          git diff --cached --name-only | wc -l
-          if [ "$rc" -ne 0 ]; then
-            echo "::error::Manual conflict reconciliation required. No source or deployment was changed."
-            git merge --abort
-            exit 1
-          fi
-          git merge --abort
-          echo "Clean three-way merge possible; review and full QA still required."
+          git merge --no-commit --no-ff accec1d478fb1e78aa81a86c0a4440d036d626d9 || true
+          actual="$(git diff --name-only --diff-filter=U | sort)"
+          expected="$(printf '%s\n' app/layout.tsx components/ConceptSite.tsx lib/concept-12/bridge.ts vercel.json | sort)"
+          test "$actual" = "$expected"
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, subprocess
+          def replace(text,old,new):
+              assert text.count(old)==1, f"Expected exactly one match: {old[:100]}"
+              return text.replace(old,new,1)
+          def prod(path):
+              return subprocess.check_output(["git","show","8d2d34aa36f46f9d556210ab9aed37eb476eaabf:"+path],text=True)
+          def write(path,text):
+              Path(path).write_text(text)
+          p="app/layout.tsx"
+          s=prod(p)
+          s=replace(s,'import "./fonts.css";','import "./fonts.css";\nimport "./builder-components.css";')
+          s=replace(s,'import "./directors-feedback.css";','import "./directors-feedback.css";\nimport "./studio-authored-overrides.css";')
+          write(p,s)
+          p="components/ConceptSite.tsx"
+          s=prod(p)
+          s=replace(s,'import { compatiblePages, compatibleGlobals } from "@/lib/concept-12/compat";','''import { compatiblePages, compatibleGlobals } from "@/lib/concept-12/compat";
+          import CustomSite from "./studio2/CustomSite";
+          import {applyTemplateExtensions} from "@/lib/studio2/template-extensions";
+          import {applyTemplateOverrides} from "@/lib/studio2/bindings";
+          import {mountNodeMotion} from "@/lib/studio2/motion";
+          import {nodeMotions} from "@/lib/studio2/render";''')
+          s=s.replace('  selectedId?: string;\n};','  selectedId?: string;\n  suppressSubmissions?: boolean;\n};')
+          assert s.count('suppressSubmissions?: boolean;')==2
+          s=replace(s,'export function SiteLayout({','function TemplateSiteLayout({')
+          s=replace(s,'  selectedId,\n}: LayoutProps)','  selectedId,\n  suppressSubmissions=false,\n}: LayoutProps)')
+          s=replace(s,'{page,g,catalog,editor,reduced:false}','{page,g,catalog,editor,suppressSubmissions,reduced:false}')
+          s=replace(s,'  const rendered = useRef<unknown>(null);','  const authoredMotion = useRef<(() => void) | null>(null);\n  const rendered = useRef<unknown>(null);')
+          s=replace(s,'latest.current = {page,g,catalog,editor,reduced};','latest.current = {page,g,catalog,editor,suppressSubmissions,reduced};')
+          s=replace(s,'      editor: !!editor,\n','      editor: !!editor,\n      suppressSubmissions: context.suppressSubmissions,\n')
+          motion='''      if (!editor && page.builder?.mode === "template") {
+                  const extension = applyTemplateExtensions(host,page);
+                  applyTemplateOverrides(host,page);
+                  authoredMotion.current = extension ? mountNodeMotion(host,
+                    nodeMotions(page),g.motion.enabled&&!reduced) : null;
+                }'''
+          s=replace(s,'      dispose = mountConcept(host, optionsFor(latest.current));','      dispose = mountConcept(host, optionsFor(latest.current));\n'+motion)
+          s=replace(s,'      stopArrowWatch?.();\n      stopArrowWatch = null;','      stopArrowWatch?.();\n      stopArrowWatch = null;\n      authoredMotion.current?.();\n      authoredMotion.current=null;\n      dispose?.();\n      dispose=null;')
+          s=replace(s,'      stopArrowWatch?.();\n      dispose?.();','      stopArrowWatch?.();\n      authoredMotion.current?.();\n      authoredMotion.current=null;\n      dispose?.();')
+          s=replace(s,'    engine.current.refresh(optionsFor(context));','''    engine.current.refresh(optionsFor(context));
+              authoredMotion.current?.();
+              authoredMotion.current=null;
+              if (!editor && page.builder?.mode === "template") {
+                const extension=applyTemplateExtensions(host,page);
+                applyTemplateOverrides(host,page);
+                authoredMotion.current=extension ? mountNodeMotion(host,
+                  nodeMotions(page),g.motion.enabled&&!reduced) : null;
+              }''')
+          s=replace(s,'}, [page,g,catalog,editor,reduced]);','}, [page,g,catalog,editor,reduced,suppressSubmissions]);')
+          s=replace(s,'type Props = {','export function SiteLayout(props:LayoutProps){return props.page.builder?.mode==="custom"?<CustomSite {...props} catalog={props.catalog||defaultPages} />:<TemplateSiteLayout {...props}/>;}\ntype Props = {')
+          s=replace(s,'  selectedId,\n}: Props)','  selectedId,\n  suppressSubmissions,\n}: Props)')
+          s=replace(s,'      selectedId={selectedId}\n','      selectedId={selectedId}\n      suppressSubmissions={suppressSubmissions}\n')
+          write(p,s)
+          p="lib/concept-12/bridge.ts"
+          s=prod(p)
+          s='import {applyTemplateOverrides} from "../studio2/bindings";\n'+s
+          s=replace(s,'if (d.spaceTop != null) e.style.paddingTop = d.spaceTop + "px";','if (d.spaceTop != null) e.style.setProperty("padding-top",d.spaceTop+"px","important");')
+          s=replace(s,'if (d.spaceBottom != null) e.style.paddingBottom = d.spaceBottom + "px";','if (d.spaceBottom != null) e.style.setProperty("padding-bottom",d.spaceBottom+"px","important");')
+          s=replace(s,'  refineHeadingPeriods(view||host);','  refineHeadingPeriods(view||host);\n  if(page.builder?.mode==="template")applyTemplateOverrides(host,page);')
+          write(p,s)
+          p="vercel.json"
+          s=json.loads(prod(p))
+          studio=json.loads(subprocess.check_output(["git","show","accec1d478fb1e78aa81a86c0a4440d036d626d9:"+p],text=True))
+          s.update(studio)
+          assert len(s.get("redirects",[]))==2
+          assert s["git"]["deploymentEnabled"]["integration/studio2-*"] is False
+          write(p,json.dumps(s,indent=2)+"\n")
+          
+          PY
+          git add app/layout.tsx components/ConceptSite.tsx lib/concept-12/bridge.ts vercel.json
+          test -z "$(git diff --name-only --diff-filter=U)"
+          git diff --cached --check
+          git diff --cached --exit-code -- content/pages.json content/globals.json Dockerfile package-lock.json
+          grep -q 'suppressSubmissions' lib/concept-12/runtime.js
+          git commit -m "Reconcile Studio 2.0 with approved Railway public release"
+          echo "MERGE_CANDIDATE_SHA=$(git rev-parse HEAD)"
+          # Write only the isolated candidate branch. No force, main, production,
+          # secrets, hosting changes, or automatic release.
+          git push origin HEAD:refs/heads/integration/studio2-railway-candidate-20261214
