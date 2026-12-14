@@ -55,6 +55,14 @@ export default function RootLayout({
           type="font/woff2"
           crossOrigin="anonymous"
         />
+        {/* Poppins 600 appears on the critical CSS-to-font dependency chain. */}
+        <link
+          rel="preload"
+          href="/fonts/showset-3.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         <link
           rel="preload"
           href="/fonts/showset-4.woff2"
