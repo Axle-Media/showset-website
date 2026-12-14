@@ -17,6 +17,8 @@ function unwrap(image: HTMLImageElement) {
   if(picture?.hasAttribute('data-showset-picture')) picture.replaceWith(image);
 }
 function sizesFor(image: HTMLImageElement) {
+  if(image.closest('.service-hero--creative .service-hero-art'))
+    return '(max-width: 800px) 100vw, (max-width: 1700px) 40vw, 43vw';
   if(image.closest('[data-case-slide],.work-portfolio-card,.case-related-card'))
     return '(max-width: 600px) 78vw, (max-width: 1000px) 48vw, 33vw';
   if(image.closest('.case-gallery-item')) return '(max-width: 667px) 260px, (min-width: 1385px) 540px, 39vw';
@@ -74,7 +76,9 @@ export function applyReplacementMedia(host: HTMLElement, route: string) {
         picture.insertBefore(source,image);
       }
       assign(source,'media','(max-width: 767px)');
-      assign(source,'srcset',photo.mobile);
+      const mobile=supplements[photo.mobile];
+      assign(source,'srcset',mobile?mobile.variants.map(v=>v.src+' '+v.width+'w').join(', '):photo.mobile);
+      if(mobile)assign(source,'sizes','100vw');else source.removeAttribute('sizes');
       assign(source,'type','image/webp');
     } else unwrap(image);
   });
