@@ -1,0 +1,86 @@
+name: Studio public visual parity
+on:
+  push:
+    branches: [integration/studio2-railway-candidate-20261214]
+    paths:
+      - 'qa/studio2-railway-public-parity.cjs'
+      - '.github/workflows/studio2-railway-public-parity.yml'
+      - 'app/**'
+      - 'components/**'
+      - 'lib/**'
+      - 'content/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: showset-public-parity-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_SHOWSET_CONTACT_ENDPOINT: /api/contact.php
+      NEXT_TELEMETRY_DISABLED: '1'
+      SHOWSET_BASELINE_URL: http://127.0.0.1:3003
+      SHOWSET_CANDIDATE_URL: http://127.0.0.1:3004
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8d2d34aa36f46f9d556210ab9aed37eb476eaabf
+          path: baseline
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build both exact sources under identical conditions
+        run: |
+          test "$(git -C baseline rev-parse HEAD)" = 8d2d34aa36f46f9d556210ab9aed37eb476eaabf
+          for source in baseline candidate; do
+            (
+              cd "$source"
+              export RAILWAY_GIT_COMMIT_SHA="$(git rev-parse HEAD)"
+              npm ci
+              node scripts/generate-responsive-media.mjs
+              node scripts/generate-public-discovery.mjs
+              npm run build
+              test -f .next/standalone/server.js
+              mkdir -p .next/standalone/.next
+              cp -a .next/static .next/standalone/.next/static
+              cp -a public .next/standalone/public
+            )
+          done
+      - name: Compare public pages in real Chromium
+        working-directory: candidate
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+          NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3003 node ../baseline/.next/standalone/server.js >/tmp/showset-base.log 2>&1 &
+          base_pid=$!
+          NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3004 node .next/standalone/server.js >/tmp/showset-candidate.log 2>&1 &
+          candidate_pid=$!
+          trap 'kill "$base_pid" "$candidate_pid" || true' EXIT
+          for url in "$SHOWSET_BASELINE_URL" "$SHOWSET_CANDIDATE_URL"; do
+            ready=0
+            for attempt in $(seq 1 45); do
+              if curl --fail --silent "$url/" -o /dev/null; then ready=1; break; fi
+              sleep 1
+            done
+            test "$ready" -eq 1
+          done
+          node qa/studio2-railway-public-parity.cjs
+      - name: Store paired screenshots and layout measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: showset-public-parity
+          path: candidate/qa-results/public-parity/
+          if-no-files-found: warn
+      - name: Server diagnostics
+        if: always()
+        run: |
+          for log in /tmp/showset-base.log /tmp/showset-candidate.log; do
+            if [ -f "$log" ]; then cat "$log"; fi
+          done
