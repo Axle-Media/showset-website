@@ -302,6 +302,8 @@ export function bindConcept(
         // Keep Studio editable: a future paragraph can be shown again.
         const description = host.querySelector<HTMLElement>(".services-stage-intro > p");
         if (description) description.hidden = !s.body.trim();
+        // The first preview is available in the original HTML and follows the same authored data as the interactive selector.
+        if (s.items[0]) text("#service-visual-copy", s.items[0].description);
         s.items.forEach((x, i) => {
           if (itemChanged(s, i, "title"))
             text(`[data-service="${i}"] .discipline-name`, x.title);
