@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createHash, randomUUID } from 'node:crypto';
+import { isIP } from 'node:net';
 import { gmailConfig, sendGmail, validMailbox } from '@/lib/gmail-transport';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -9,6 +10,9 @@ const respond = (status: number, code: string, ok = false) => NextResponse.json(
 const buckets = new Map<string, { start: number; count: number }>();
 const hour = 3600000;
 const maxBodyBytes = 32768;
+let activeSends=0;
+const maxActiveSends=4;
+const digest=(value:string)=>createHash('sha256').update(value).digest('hex');
 type Delivery = Awaited<ReturnType<typeof sendGmail>>;
 const submissions = new Map<string,{hash:string;until:number;result:Promise<Delivery>}>();
 function permit(key: string, limit: number) {
@@ -24,16 +28,19 @@ export function GET() { return respond(405, 'method_not_allowed'); }
 export async function POST(request: NextRequest) {
   const origins = new Set(['https://showset.co.za', 'https://www.showset.co.za', 'https://showset-web-production.up.railway.app']);
   if (process.env.RAILWAY_PUBLIC_DOMAIN) origins.add('https://' + process.env.RAILWAY_PUBLIC_DOMAIN);
-  if (!origins.has(request.headers.get('origin') || '')) return respond(403, 'invalid_origin');
+  if (request.headers.get('sec-fetch-site') === 'cross-site' || !origins.has(request.headers.get('origin') || '')) return respond(403, 'invalid_origin');
   if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') return respond(415, 'invalid_content_type');
   if (Number(request.headers.get('content-length') || 0) > maxBodyBytes || !request.body) return respond(413, 'invalid_payload_size');
   let data: Record<string, unknown>;
+  const reader = request.body.getReader();
+  let timedOut=false;
+  const timer=setTimeout(()=>{timedOut=true;void reader.cancel().catch(()=>{});},6000);
   try {
-    const reader = request.body.getReader();
     const decoder = new TextDecoder();
     let size = 0, raw = '';
     for (;;) {
       const { done, value } = await reader.read();
+      if (timedOut) return respond(408,'request_timeout');
       if (done) break;
       size += value.byteLength;
       if (size > maxBodyBytes) { await reader.cancel(); return respond(413, 'invalid_payload_size'); }
@@ -42,7 +49,8 @@ export async function POST(request: NextRequest) {
     raw += decoder.decode();
     data = JSON.parse(raw);
     if (!data || typeof data !== 'object' || Array.isArray(data)) return respond(400, 'invalid_payload');
-  } catch { return respond(400, 'invalid_json'); }
+  } catch { return respond(timedOut?408:400, timedOut?'request_timeout':'invalid_json'); }
+  finally { clearTimeout(timer); }
   const limits = { name:120, email:254, message:5000, company:160, type:120, date:120, budget:120, website:300 };
   const fields: Record<string,string> = {};
   for (const [key, limit] of Object.entries(limits)) {
@@ -66,13 +74,18 @@ export async function POST(request: NextRequest) {
     const result=await existing.result;
     return result.ok?respond(200,'accepted_for_delivery',true):respond(503,'mail_transport_failed');
   }
-  const ip = request.headers.get('x-real-ip') || request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'unknown';
-  if (!permit('ip:' + ip, 6) || !permit('global', 60)) return respond(429, 'rate_limited');
+  const forwarded=request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()||'';
+  const real=request.headers.get('x-real-ip')||'';
+  const ip=isIP(forwarded)?forwarded:isIP(real)?real:'unknown';
+  // IP metadata alone is not an authentication boundary. Combine with a
+  // sender-address hash, bounded global budget and concurrency limit.
+  if(activeSends>=maxActiveSends || !permit('global',60) || !permit('ip:'+digest(ip),6) || !permit('sender:'+digest(fields.email.toLowerCase()),6)) return respond(429,'rate_limited');
   const body = ['New enquiry submitted through the SHOWSET website', '', 'Name: ' + fields.name, 'Email: ' + fields.email, 'Company / organisation: ' + fields.company, 'What we are making: ' + fields.type, 'Event or launch date: ' + fields.date, 'Rough budget: ' + fields.budget, '', 'The idea:', fields.message, '', 'Submitted through showset.co.za/contact/'].join('\n');
   const id=idempotencyKey||randomUUID();
   // Keep a bounded process-local record. Gmail does not guarantee API
   // idempotency; ambiguous responses are held rather than automatically resent.
-  const resultPromise=sendGmail(config,fields.email,body,id);
+  activeSends++;
+  const resultPromise=sendGmail(config,fields.email,body,id).finally(()=>{activeSends--});
   const record={hash,until:now+hour,result:resultPromise};
   if(idempotencyKey&&submissions.size<10000)submissions.set(idempotencyKey,record);
   const result=await resultPromise;
