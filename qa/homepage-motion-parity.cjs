@@ -75,6 +75,7 @@ const check=(name,ok,detail)=>{checks.push({name,pass:!!ok,detail});console.log(
       dotParagraphFamily:getComputedStyle(dot.querySelector('p')).fontFamily,
       dotRevealedColour:getComputedStyle(overlay.querySelector('.dot-line-primary')).color,
       dotRevealedAccent:getComputedStyle(overlay.querySelector('.dot-line-accent')).color,
+      dotRevealedEmphasis:getComputedStyle(overlay.querySelector('em')).color,
       dotRevealedPeriods:[...overlay.querySelectorAll('h2 em span')].map(n=>getComputedStyle(n).color),
       dotOverlayParagraphSize:parseFloat(getComputedStyle(overlay.querySelector('p')).fontSize),
       dotOverlayParagraphWeight:getComputedStyle(overlay.querySelector('p')).fontWeight,
@@ -121,8 +122,9 @@ const check=(name,ok,detail)=>{checks.push({name,pass:!!ok,detail});console.log(
    check('Revealed dot text and punctuation remain readable on teal '+width,
       geometry.dotRevealedColour==='rgb(6, 38, 58)' &&
       geometry.dotRevealedAccent==='rgb(6, 38, 58)' &&
+      geometry.dotRevealedEmphasis==='rgb(6, 38, 58)' &&
       geometry.dotRevealedPeriods.length>=2 &&
-      geometry.dotRevealedPeriods.every(color=>color==='rgb(250, 249, 253)'),geometry);
+      geometry.dotRevealedPeriods.every(color=>color==='rgb(6, 38, 58)'),geometry);
    check('Footer approved wordmark enlarged without horizontal overflow '+width,
       geometry.footerWidth>=(width>800?250:width>600?225:205) &&
       geometry.documentWidth<=width+2,{
