@@ -77,8 +77,8 @@ export function applyReplacementMedia(host: HTMLElement, route: string) {
         picture.insertBefore(source,image);
       }
       assign(source,'media','(max-width: 767px)');
-      const mobile=creativeMobile||supplements[photo.mobile];
-      assign(source,'srcset',mobile?mobile.variants.map(v=>v.src+' '+v.width+'w').join(', '):photo.mobile);
+      const mobile:GeneratedPhoto|undefined=creativeMobile||(photo.mobile?supplements[photo.mobile]:undefined);
+      assign(source,'srcset',mobile?mobile.variants.map(v=>v.src+' '+v.width+'w').join(', '):(photo.mobile||photo.src));
       if(mobile)assign(source,'sizes',creativeMobile?'calc(100vw - 44px)':'100vw');else source.removeAttribute('sizes');
       assign(source,'type','image/webp');
     } else unwrap(image);
