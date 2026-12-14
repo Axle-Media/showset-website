@@ -2,7 +2,7 @@ name: SHOWSET Railway public acceptance
 
 on:
   push:
-    branches: [deploy/railway-node]
+    branches: [deploy/railway-node, integration/studio2-railway-candidate-20261214]
     paths:
       - '.github/workflows/railway-public.yml'
       - 'qa/**'
@@ -61,7 +61,7 @@ jobs:
           const sitemap=await (await fetch(base+"/sitemap.xml")).text();
           assert(sitemap.includes("https://showset.co.za/"));
           assert(!sitemap.includes("/services/"));
-          for(const route of ["/studio/","/studio-preview/","/local-studio-backup.html"]){
+          for(const route of ["/studio/","/studio/next/","/studio/next/preview/","/studio-preview/","/local-studio-backup.html"]){
             assert.equal((await fetch(base+route)).status,404,route);
           }
           const legacy=await fetch(base+"/work/atmosphere-is-everything/",{redirect:"manual"});
