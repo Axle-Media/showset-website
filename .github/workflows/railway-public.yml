@@ -34,6 +34,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Test Gmail API transport with mocked responses
+        run: node --experimental-strip-types qa/gmail-transport.mjs
       - name: Build exact Railway release container
         run: docker build --build-arg RAILWAY_GIT_COMMIT_SHA="${GITHUB_SHA}" -t showset-qa .
       - name: Start public-only release
