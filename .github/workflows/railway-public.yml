@@ -66,6 +66,17 @@ jobs:
           for(const route of ["/studio/","/studio-preview/","/local-studio-backup.html"]){
             assert.equal((await fetch(base+route)).status,404,route);
           }
+          const llmsResponse=await fetch(base+"/llms.txt");
+          assert.equal(llmsResponse.status,200);
+          const llms=await llmsResponse.text();
+          assert(llms.startsWith("# SHOWSET"));
+          const urls=[...llms.matchAll(/\]\((https:\/\/showset\.co\.za\/[^)]*)\)/g)].map(match=>match[1]);
+          const sitemapURLs=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1]);
+          assert.equal(new Set(urls).size,urls.length,"Duplicate discovery links");
+          assert.deepEqual([...urls].sort(),[...sitemapURLs].sort(),"AI index and sitemap must agree");
+          const robots=await (await fetch(base+"/robots.txt")).text();
+          assert(robots.includes("User-agent: *")&&robots.includes("Disallow: /api/")&&!/Disallow:\s*\/\s*$/m.test(robots));
+          console.log("AI discovery index, canonical links and crawler baseline verified");
           const legacy=await fetch(base+"/work/atmosphere-is-everything/",{redirect:"manual"});
           assert.equal(legacy.status,308);
           assert.equal(new URL(legacy.headers.get("location"),base).pathname,"/work/the-amaze-ball/");
