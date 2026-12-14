@@ -44,6 +44,8 @@ async function inspect(browser,profile,route){
    const scope=doc.querySelector('.view.is-current')||doc.querySelector('main')||doc.body;
    return {
     primaryHeadings:scope.querySelectorAll('h1').length,
+    pageSchema:JSON.parse(doc.querySelector('#showset-page-schema')?.textContent||'null'),
+    publicText:[...scope.querySelectorAll('h1,h2,h3,p')].filter(el=>!el.closest('noscript')).map(el=>el.textContent.replace(/\s+/g,' ').trim()).filter(Boolean),
     emptyHeadings:[...scope.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(h=>!h.textContent.trim()).map(h=>({id:h.id,tag:h.tagName,className:h.className})),
     missingAlt:[...scope.querySelectorAll('img:not([alt])')].map(i=>i.getAttribute('src')),
    };
@@ -52,6 +54,16 @@ async function inspect(browser,profile,route){
   check('initial HTML no empty headings',initialSeo.emptyHeadings.length===0,initialSeo.emptyHeadings);
   check('initial HTML image alt attributes',initialSeo.missingAlt.length===0,initialSeo.missingAlt);
   const expected='https://showset.co.za'+(route==='/services/'?'/':route);
+  if(!legal){
+   const graph=initialSeo.pageSchema?.['@graph']||[];
+   const webPage=graph.find(n=>n['@id']===expected+'#webpage');
+   check('initial HTML page entity matches canonical',webPage?.url===expected);
+   const serviceRoutes=['/events-experiences/','/creative-design/','/digital-marketing/','/content-production/'];
+   const primary=serviceRoutes.includes(route)?expected+'#service':route.startsWith('/work/')?expected+'#project':['/','/services/','/our-studio/'].includes(route)?'https://showset.co.za/#organisation':null;
+   if(primary)check('initial HTML primary entity',webPage?.mainEntity?.['@id']===primary);
+   if(serviceRoutes.includes(route)||route.startsWith('/work/'))check('primary entity defined in graph',graph.some(n=>n['@id']===primary));
+   check('initial HTML has substantive authored text',initialSeo.publicText.join(' ').length>=100);
+  }
   const details=await page.evaluate(()=>{
    const current=document.querySelector('.view.is-current')||document.body;
    const visibleImages=[...current.querySelectorAll('img')].filter(i=>{const r=i.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight});
