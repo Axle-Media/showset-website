@@ -25,7 +25,7 @@ concurrency:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     env:
       SHOWSET_BASE_URL: http://127.0.0.1:3000
       SHOWSET_PLAYWRIGHT_CHANNEL: chromium
@@ -39,6 +39,7 @@ jobs:
       - name: Build exact Railway release container
         run: docker build --build-arg RAILWAY_GIT_COMMIT_SHA="${GITHUB_SHA}" -t showset-qa .
       - name: Start public-only release
+        id: container
         run: |
           docker run -d --name showset-qa -p 127.0.0.1:3000:3000 -e PORT=3000 showset-qa
           for attempt in $(seq 1 45); do
@@ -70,8 +71,9 @@ jobs:
       - name: Validate contact API without sending real email
         run: node qa/contact-api.cjs
       - name: Install browser QA dependencies
+        id: browsers
         run: |
-          npm install --no-save --no-package-lock playwright
+          npm install --no-save --no-package-lock playwright axe-core lighthouse
           npx playwright install --with-deps chromium webkit
       - name: Verify analytics privacy and event hooks (mocked)
         run: node qa/analytics-consent.cjs
@@ -87,6 +89,20 @@ jobs:
           node qa/instant-route-top.cjs || qa_status=1
           node qa/hard-refresh.cjs || qa_status=1
           exit "$qa_status"
+      - name: Launch security, accessibility and resource baseline
+        if: always() && steps.container.outcome == 'success' && steps.browsers.outcome == 'success'
+        run: node qa/launch-readiness.cjs
+      - name: Production dependency vulnerability audit
+        if: always() && steps.container.outcome == 'success'
+        run: |
+          mkdir -p qa-results/launch
+          status=0
+          npm audit --omit=dev --package-lock-only --audit-level=high --json > qa-results/launch/npm-audit.json || status=$?
+          node -e 'const a=require("./qa-results/launch/npm-audit.json");console.log("DEPENDENCY_AUDIT "+JSON.stringify({counts:a.metadata?.vulnerabilities,findings:Object.values(a.vulnerabilities||{}).map(v=>({name:v.name,severity:v.severity,fixAvailable:v.fixAvailable})),error:a.error?.code}));'
+          exit "$status"
+      - name: Lighthouse desktop and mobile template baselines
+        if: always() && steps.container.outcome == 'success' && steps.browsers.outcome == 'success'
+        run: node qa/launch-lighthouse.cjs
       - name: Store browser measurements and screenshots
         if: always()
         uses: actions/upload-artifact@v4
