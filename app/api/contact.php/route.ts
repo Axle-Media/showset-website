@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
   const ip=isIP(forwarded)?forwarded:isIP(real)?real:'unknown';
   // IP metadata alone is not an authentication boundary. Combine with a
   // sender-address hash, bounded global budget and concurrency limit.
-  if(activeSends>=maxActiveSends || !permit('global',60) || !permit('ip:'+digest(ip),6) || !permit('sender:'+digest(fields.email.toLowerCase()),6)) return respond(429,'rate_limited');
+  if(activeSends>=maxActiveSends || !permit('ip:'+digest(ip),6) || !permit('sender:'+digest(fields.email.toLowerCase()),6) || !permit('global',60)) return respond(429,'rate_limited');
   const body = ['New enquiry submitted through the SHOWSET website', '', 'Name: ' + fields.name, 'Email: ' + fields.email, 'Company / organisation: ' + fields.company, 'What we are making: ' + fields.type, 'Event or launch date: ' + fields.date, 'Rough budget: ' + fields.budget, '', 'The idea:', fields.message, '', 'Submitted through showset.co.za/contact/'].join('\n');
   const id=idempotencyKey||randomUUID();
   // Keep a bounded process-local record. Gmail does not guarantee API
