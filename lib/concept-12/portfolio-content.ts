@@ -88,7 +88,7 @@ export function renderPortfolioIndex(
     const src = project.image !== "#" ? project.image : "/media/planning.webp";
     const tags = project.tags.map(tag => '<span class="work-card-tag">' + escapeHTML(tag) + '</span>').join("");
     return `<a class="case-index-item case-slide work-portfolio-card" href="${escapeHTML(href)}" data-work-category="${escapeHTML(project.category)}" data-work-tags="${escapeHTML(project.tags.join("|"))}" data-work-order="${order}">
-<div class="case-photo case-index-image"><img src="${escapeHTML(src)}" alt="${escapeHTML(project.title)} portfolio visual" loading="${order===0?'eager':'lazy'}"${order===0?' fetchpriority="high"':''} decoding="async"/></div>
+<div class="case-photo case-index-image"><img src="${escapeHTML(src)}" alt="${escapeHTML(project.title)} portfolio visual" loading="lazy" decoding="async"/></div>
 <div class="case-story case-index-info"><div class="work-card-meta"><span class="work-feature-type">${escapeHTML(project.label)}</span><span class="work-card-tags">${tags}</span></div>
 <h2>${headline}</h2>
 <p>${escapeHTML(project.description)}</p><span class="case-slide-link work-feature-discover">View the project <b aria-hidden="true">↗</b></span></div></a>`;
