@@ -6,7 +6,7 @@ const fs=require('node:fs');
 const base=process.env.SHOWSET_BASE_URL||'http://127.0.0.1:3001';
 const checks=[];
 const ck=(name,pass,details)=>{checks.push({name,pass:!!pass,details});console.log(pass?'PASS':'FAIL',name,details||'')};
-const cases=['atmosphere-is-everything','made-to-be-remembered','provault'];
+const cases=['the-amaze-ball','made-to-be-remembered','provault'];
 const entries=[
  {route:'/',selector:'#case-rail',label:'Homepage'},
  ...cases.map(slug=>({route:'/work/'+slug+'/',selector:'[data-case-gallery]',label:slug}))
@@ -90,7 +90,7 @@ const entries=[
   // automatic scrolling must resume without a lingering emulated hover.
   const touch=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const tp=await touch.newPage();
-  await tp.goto(base+'/work/atmosphere-is-everything/');
+  await tp.goto(base+'/work/the-amaze-ball/');
   await tp.waitForSelector('[data-concept-ready="true"]');
   const t=tp.locator('[data-case-gallery]');
   await t.scrollIntoViewIfNeeded();
