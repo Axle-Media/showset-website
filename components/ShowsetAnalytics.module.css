@@ -1,0 +1,43 @@
+/* Only the new consent component is styled; existing website styles are untouched. */
+.panel {
+ position:fixed;
+ inset:auto max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) auto;
+ z-index:110;
+ width:min(350px,calc(100vw - 40px));
+ padding:22px;
+ border:1px solid rgba(250,249,253,.24);
+ border-radius:18px;
+ background:#0d2f49;
+ color:#faf9fd;
+ box-shadow:0 12px 38px rgba(0,0,0,.26);
+ font-family:var(--body-font,Manrope,Arial,sans-serif);
+ text-align:left;
+ line-height:1.5;
+ max-height:calc(100dvh - 40px);
+ overflow:auto;
+}
+.heading {
+ font-family:var(--display,Poppins,Arial,sans-serif);
+ font-size:20px;
+ font-weight:600;
+ line-height:1.25;
+ letter-spacing:-.025em;
+ margin:0 0 9px;
+ color:#faf9fd;
+}
+.heading span {color:#12baaf}
+.copy {font-size:14px;line-height:1.55;margin:0 0 17px;color:#faf9fd}
+.copy a {text-decoration:underline;text-underline-offset:3px;color:#faf9fd}
+.actions {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions button {
+ appearance:none;min-height:44px;border-radius:8px;border:1px solid #12baaf;
+ background:transparent;color:#faf9fd;font-family:inherit;font-size:14px;font-weight:600;
+ padding:10px 12px;cursor:pointer;transition:background-color .2s,color .2s;
+}
+.actions button:hover {background:#12baaf;color:#061b2b}
+.actions button:focus-visible,.copy a:focus-visible {outline:2px solid #12baaf;outline-offset:3px}
+:global(body.menu-open) .panel {visibility:hidden;pointer-events:none}
+@media(max-width:600px) {
+ .panel {inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));width:auto;padding:17px;border-radius:15px}
+}
+@media(prefers-reduced-motion:reduce){.actions button{transition:none}}
