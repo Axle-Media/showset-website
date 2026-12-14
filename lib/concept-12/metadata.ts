@@ -38,6 +38,15 @@ export function conceptSchema(page: PageData) {
     page.route.startsWith("/work/") ? url+"#project" :
     url === siteOrigin + "/" || page.route === "/our-studio/" ? organisation : undefined;
   if (primaryEntity) graph[0].mainEntity = {"@id":primaryEntity};
+  if (page.route === "/contact/") graph[0].mainEntity = {"@id":organisation};
+  if (page.route === "/our-work/") {
+    const work=page.sections.find(s=>s.type==="work");
+    const projects=(work?.items||[]).filter(item=>item.href?.startsWith("/work/"));
+    if(projects.length){
+      graph[0].mainEntity={"@id":url+"#portfolio"};
+      graph.push({"@type":"ItemList","@id":url+"#portfolio",name:"Showset portfolio",itemListElement:projects.map((item,index)=>({"@type":"ListItem",position:index+1,item:{"@type":"CreativeWork","@id":canonicalURL(item.href!)+"#project",name:item.title,url:canonicalURL(item.href!)}}))});
+    }
+  }
   if (url !== siteOrigin + "/") {
     const items = [{"@type":"ListItem",position:1,name:"Home",item:siteOrigin+"/"}];
     if(page.route.startsWith("/work/")) items.push({"@type":"ListItem",position:2,name:"Our Work",item:siteOrigin+"/our-work/"});
