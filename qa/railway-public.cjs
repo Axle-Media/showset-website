@@ -43,7 +43,7 @@ async function inspect(browser,profile,route){
    const doc=new DOMParser().parseFromString(html,'text/html');
    const scope=doc.querySelector('.view.is-current')||doc.querySelector('main')||doc.body;
    return {
-    uppercaseBrand:[doc.title,[...doc.body.querySelectorAll('h1,h2,h3,h4,p,a,button,label,li')].map(el=>el.textContent).join(' '),...Array.from(doc.querySelectorAll('meta[content],img[alt],[aria-label]'),el=>el.getAttribute('content')||el.getAttribute('alt')||el.getAttribute('aria-label')||'')].filter(value=>/\\bSHOWSET\\b/.test(value)),
+    uppercaseBrand:[doc.title,[...doc.body.querySelectorAll('h1,h2,h3,h4,p,a,button,label,li')].map(el=>el.textContent).join(' '),...Array.from(doc.querySelectorAll('meta[content],img[alt],[aria-label]'),el=>el.getAttribute('content')||el.getAttribute('alt')||el.getAttribute('aria-label')||'')].filter(value=>/\bSHOWSET\b/.test(value)),
     primaryHeadings:scope.querySelectorAll('h1').length,
     mainElements:doc.querySelector('#main')?.querySelectorAll('*').length??null,
     activeElements:scope.querySelectorAll('*').length,
@@ -79,6 +79,7 @@ async function inspect(browser,profile,route){
     inactiveElements:[...document.querySelectorAll('.view:not(.is-current)')].reduce((n,view)=>n+1+view.querySelectorAll('*').length,0),
     carouselClones:current.querySelectorAll('.case-gallery-clone').length,
     authoredBlocks:[...current.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,summary,figcaption')].filter(el=>!el.closest('noscript,.dot-colour-reveal,.case-gallery-clone')).map(el=>el.textContent.replace(/[^\p{L}\p{N}]+/gu,' ').trim().toLowerCase()).filter(Boolean),
+    uppercaseBrand:[document.title,...Array.from(document.querySelectorAll('h1,h2,h3,h4,p,a,button,label,li'),el=>el.textContent),...Array.from(document.querySelectorAll('meta[content],img[alt],[aria-label]'),el=>el.getAttribute('content')||el.getAttribute('alt')||el.getAttribute('aria-label')||'')].filter(value=>/\bSHOWSET\b/.test(value)),
     title:document.title,canonical:document.querySelector('link[rel="canonical"]')?.href,
     og:document.querySelector('meta[property="og:title"]')?.content,
     schema:[...document.querySelectorAll('script[type="application/ld+json"]')].map(s=>JSON.parse(s.textContent)),
@@ -94,6 +95,7 @@ async function inspect(browser,profile,route){
     resourceTransferBytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.transferSize,0)
    }
   });
+  check('hydrated public brand casing',details.uppercaseBrand.length===0,details.uppercaseBrand.map(s=>s.slice(0,250)));
   check('canonical',details.canonical===expected,details.canonical);
   check('title and social metadata',!!details.title&&!!details.og);
   check('valid structured data',details.schema.length>=1);
