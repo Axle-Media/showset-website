@@ -5,7 +5,7 @@ on:
     branches: [deploy/railway-node]
     paths:
       - '.github/workflows/railway-public.yml'
-      - 'qa/railway-public.cjs'
+      - 'qa/**'
       - 'lib/**'
       - 'components/**'
       - 'app/**'
@@ -58,7 +58,13 @@ jobs:
           for(const route of ["/studio/","/studio-preview/","/local-studio-backup.html"]){
             assert.equal((await fetch(base+route)).status,404,route);
           }
-          console.log("Release, sitemap and private editor checks passed");'
+          const legacy=await fetch(base+"/work/atmosphere-is-everything/",{redirect:"manual"});
+          assert.equal(legacy.status,308);
+          assert.equal(new URL(legacy.headers.get("location"),base).pathname,"/work/the-amaze-ball/");
+          const current=await fetch(base+"/work/atmosphere-is-everything/");
+          assert.equal(current.status,200);
+          assert.equal(new URL(current.url).pathname,"/work/the-amaze-ball/");
+          console.log("Release, sitemap, legacy redirect and private editor checks passed");'
       - name: Validate contact API without sending real email
         run: node qa/contact-api.cjs
       - name: Install browser QA dependencies
