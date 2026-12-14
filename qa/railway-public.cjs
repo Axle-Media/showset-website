@@ -43,6 +43,7 @@ async function inspect(browser,profile,route){
    const doc=new DOMParser().parseFromString(html,'text/html');
    const scope=doc.querySelector('.view.is-current')||doc.querySelector('main')||doc.body;
    return {
+    uppercaseBrand:[doc.title,[...doc.body.querySelectorAll('h1,h2,h3,h4,p,a,button,label,li')].map(el=>el.textContent).join(' '),...Array.from(doc.querySelectorAll('meta[content],img[alt],[aria-label]'),el=>el.getAttribute('content')||el.getAttribute('alt')||el.getAttribute('aria-label')||'')].filter(value=>/\\bSHOWSET\\b/.test(value)),
     primaryHeadings:scope.querySelectorAll('h1').length,
     mainElements:doc.querySelector('#main')?.querySelectorAll('*').length??null,
     activeElements:scope.querySelectorAll('*').length,
@@ -53,6 +54,7 @@ async function inspect(browser,profile,route){
     missingAlt:[...scope.querySelectorAll('img:not([alt])')].map(i=>i.getAttribute('src')),
    };
   },sourceHtml);
+  check('initial public brand casing',initialSeo.uppercaseBrand.length===0,initialSeo.uppercaseBrand.map(s=>s.slice(0,250)));
   check('initial HTML single primary heading',initialSeo.primaryHeadings===1,initialSeo.primaryHeadings);
   check('initial HTML no empty headings',initialSeo.emptyHeadings.length===0,initialSeo.emptyHeadings);
   check('initial HTML image alt attributes',initialSeo.missingAlt.length===0,initialSeo.missingAlt);
