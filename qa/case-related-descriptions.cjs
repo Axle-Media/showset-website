@@ -38,7 +38,7 @@ const normal=s=>(s||'').replace(/\s+/g,' ').trim();
         arrow:ar?{x:ar.x+ar.width/2,y:ar.y}:null,
         caption:cap?{x:cap.x+cap.width/2,y:cap.y}:null,
         picture:!!card.querySelector('.case-related-photo img')};
-    })));
+    }));
     const label=route+' @'+width;
     check('Related projects remain two distinct links '+label,observed.length===2&&new Set(observed.map(x=>x.link)).size===2);
     check('Related titles equal Our Work '+label,observed.every(x=>normal(x.title)===normal(titles[x.link])),observed.map(x=>({route:x.link,title:x.title,want:titles[x.link]})));
