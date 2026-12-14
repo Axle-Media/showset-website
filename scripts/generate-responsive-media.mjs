@@ -6,7 +6,10 @@ import sharp from 'sharp';
 // Preserve approved crops and derivatives. Only supplement uncovered local photographs.
 const existing = JSON.parse(await readFile('lib/concept-12/image-replacements.json','utf8'));
 const covered = new Set(existing.flatMap(p=>[p.src,p.mobile,...p.variants.map(v=>v.src)]));
-const sources = new Set();
+// Build smaller derivatives from the already approved mobile crops themselves.
+// Never substitute a different crop or upscale a photograph.
+const mobileCrops=new Set(existing.map(p=>p.mobile).filter(Boolean));
+const sources = new Set(mobileCrops);
 for(const root of ['content','lib/concept-12']) {
   for(const name of await readdir(root)) {
     if(!/\.(json|js|ts)$/.test(name) || /image-replacements|generated-responsive-media/.test(name)) continue;
@@ -29,7 +32,7 @@ for(const src of [...sources].sort()){
   if(!width||!height||orientation>1||pages>1||metadata.hasAlpha||width<640)continue;
   const variants=[];
   const hash=createHash('sha256').update(await readFile(file)).digest('hex').slice(0,20);
-  for(const w of [480,960,1440].filter(w=>w<width)){
+  for(const w of (mobileCrops.has(src)?[480,640,800,960]:[480,960,1440]).filter(w=>w<width)){
     const name=hash+'-'+w+'w.webp';
     const buffer=await sharp(file).resize({width:w,withoutEnlargement:true}).webp({quality:82,effort:4}).toBuffer();
     if(buffer.length>=size*.9)continue;
