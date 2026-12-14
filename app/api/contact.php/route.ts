@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { createHash, randomUUID } from 'node:crypto';
+import { gmailConfig, sendGmail, validMailbox } from '@/lib/gmail-transport';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
@@ -7,6 +9,8 @@ const respond = (status: number, code: string, ok = false) => NextResponse.json(
 const buckets = new Map<string, { start: number; count: number }>();
 const hour = 3600000;
 const maxBodyBytes = 32768;
+type Delivery = Awaited<ReturnType<typeof sendGmail>>;
+const submissions = new Map<string,{hash:string;until:number;result:Promise<Delivery>}>();
 function permit(key: string, limit: number) {
   const now = Date.now();
   for (const [k, v] of buckets) if (now - v.start >= hour) buckets.delete(k);
@@ -47,24 +51,37 @@ export async function POST(request: NextRequest) {
     fields[key] = value.trim();
   }
   if (fields.website) return respond(200, 'filtered');
-  if (fields.name.length < 2 || fields.message.length < 3 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email) ||
+  if (fields.name.length < 2 || fields.message.length < 3 || !validMailbox(fields.email) ||
       /[\x00-\x1f\x7f]/.test(fields.name + fields.email + fields.company + fields.type + fields.date + fields.budget)) return respond(422, 'validation_failed');
   const rawIdempotencyKey=request.headers.get('idempotency-key')||'';
   const idempotencyKey=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(rawIdempotencyKey)?rawIdempotencyKey:'';
-  const key = process.env.RESEND_API_KEY;
-  if (!key) return respond(503, 'mail_transport_unconfigured');
+  const config=gmailConfig();
+  if (!config) return respond(503, 'mail_transport_unconfigured');
+  const now=Date.now();
+  for(const [k,v] of submissions)if(v.until<=now)submissions.delete(k);
+  const hash=createHash('sha256').update(JSON.stringify(fields)).digest('hex');
+  const existing=idempotencyKey?submissions.get(idempotencyKey):undefined;
+  if(existing){
+    if(existing.hash!==hash)return respond(409,'idempotency_conflict');
+    const result=await existing.result;
+    return result.ok?respond(200,'accepted_for_delivery',true):respond(503,'mail_transport_failed');
+  }
   const ip = request.headers.get('x-real-ip') || request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'unknown';
   if (!permit('ip:' + ip, 6) || !permit('global', 60)) return respond(429, 'rate_limited');
   const body = ['New enquiry submitted through the SHOWSET website', '', 'Name: ' + fields.name, 'Email: ' + fields.email, 'Company / organisation: ' + fields.company, 'What we are making: ' + fields.type, 'Event or launch date: ' + fields.date, 'Rough budget: ' + fields.budget, '', 'The idea:', fields.message, '', 'Submitted through showset.co.za/contact/'].join('\n');
-  try {
-    const result = await fetch('https://api.resend.com/emails', {
-      method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', ...(idempotencyKey?{'Idempotency-Key':'showset-contact/'+idempotencyKey}:{}) },
-      body: JSON.stringify({ from: 'SHOWSET Website <no-reply@showset.co.za>', to: ['hello@showset.co.za'], reply_to: fields.email, subject: 'New SHOWSET website enquiry', text: body }),
-      signal: AbortSignal.timeout(12000)
-    });
-    if (!result.ok) return respond(503, 'mail_transport_failed');
-    const receipt = await result.json();
-    if (!receipt?.id) return respond(503, 'mail_transport_failed');
-    return respond(200, 'accepted_for_delivery', true);
-  } catch { return respond(503, 'mail_transport_failed'); }
+  const id=idempotencyKey||randomUUID();
+  // Keep a bounded process-local record. Gmail does not guarantee API
+  // idempotency; ambiguous responses are held rather than automatically resent.
+  const resultPromise=sendGmail(config,fields.email,body,id);
+  const record={hash,until:now+hour,result:resultPromise};
+  if(idempotencyKey&&submissions.size<10000)submissions.set(idempotencyKey,record);
+  const result=await resultPromise;
+  if(result.ok){
+    record.until=Date.now()+24*hour;
+    console.info('SHOWSET contact: gmail_accepted');
+    return respond(200,'accepted_for_delivery',true);
+  }
+  if(!result.uncertain&&submissions.get(idempotencyKey)===record)submissions.delete(idempotencyKey);
+  console.warn('SHOWSET contact: '+result.code);
+  return respond(503,'mail_transport_failed');
 }
