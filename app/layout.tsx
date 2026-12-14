@@ -45,8 +45,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en-GB">
+    <html lang="en-GB" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{__html:`try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.setAttribute("data-showset-motion-boot","");setTimeout(()=>document.documentElement.removeAttribute("data-showset-motion-boot"),5000)}}catch{}`}} />
         <link
           rel="preload"
           href="/fonts/showset-0.woff2"
