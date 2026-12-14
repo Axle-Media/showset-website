@@ -68,7 +68,7 @@ async function inspect(browser,profile,route){
    check('initial HTML has substantive authored text',initialSeo.publicText.join(' ').length>=100);
   }
   const details=await page.evaluate(()=>{
-   const current=document.querySelector('.view.is-current')||document.body;
+   const current=document.querySelector('.view.is-current')||document.querySelector('main')||document.body;
    const visibleImages=[...current.querySelectorAll('img')].filter(i=>{const r=i.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight});
    const nav=performance.getEntriesByType('navigation')[0];
    return {
@@ -109,6 +109,7 @@ async function inspect(browser,profile,route){
    renderedOnly,initialOnly,initialMainElements:initialSeo.mainElements,renderedMainElements:details.mainElements,
    initialActiveElements:initialSeo.activeElements,renderedActiveElements:details.activeElements,inactiveElements:details.inactiveElements,carouselClones:details.carouselClones};
   console.log('CONTENT_PARITY '+JSON.stringify({profile:profile.name,route,...parity}));
+  check('authored content parity before and after hydration',initialOnly.length===0&&renderedOnly.length===0,{initialOnly,renderedOnly});
   result.seo={parity,initial:initialSeo,rendered:{documentH1Count:details.documentH1Count,inactiveH1:details.inactiveH1,emptyAlt:details.emptyAlt,missingAlt:details.missingAlt,activeEmptyHeadings:details.activeEmptyHeadings}};
   check('no horizontal document overflow',details.width<=details.viewport+2,{width:details.width,viewport:details.viewport});
   check('no broken visible images',!details.brokenVisibleImages.length,details.brokenVisibleImages);
