@@ -34,4 +34,6 @@ for(const profile of ['mobile','desktop']){
  }
 }
 fs.writeFileSync(path.join(dir,'summary.json'),JSON.stringify(results,null,2));
-if(results.some(r=>r.error||r.runtimeError))process.exitCode=1;
+const belowTarget=results.filter(r=>r.profile==='mobile'&&r.scores&&r.scores.performance<90);
+console.log('MOBILE_PERFORMANCE_GATE '+JSON.stringify({target:90,passed:belowTarget.length===0,belowTarget:belowTarget.map(r=>({route:r.route,score:r.scores.performance}))}));
+if(results.some(r=>r.error||r.runtimeError)||belowTarget.length)process.exitCode=1;
