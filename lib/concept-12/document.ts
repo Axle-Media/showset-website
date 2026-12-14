@@ -24,6 +24,9 @@ export function conceptDocument(page: PageData, g: Globals): string {
   // Initial HTML has one meaningful route and primary heading. The browser engine
   // mounts the full inactive scene catalogue only after hydration, for its transitions.
   host.querySelectorAll(".view:not(.is-current)").forEach(view => view.remove());
+  // The hero is the critical image; near-viewport lazy photos must not
+  // compete with its request on a constrained connection.
+  host.querySelectorAll('main img[loading="lazy"]').forEach(image=>image.setAttribute('fetchpriority','low'));
   const paths = Object.fromEntries(Object.entries(routeKeys).filter(([path]) => path !== "/services/").map(([path,key]) => [key,path]));
   host.querySelectorAll('a[href^="#"]').forEach(anchor => {
     const key = anchor.getAttribute("href")!.slice(1);
