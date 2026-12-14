@@ -53,7 +53,7 @@ function ck(label,ok,detail){
    }
    ck('Approved copy and link preserved'+tag,
      state.titleCopy==='Too good to leave on the drawing board.'&&
-     state.bodyCopy==='We live for the moment an idea clicks. Then we bring it to life, down to the last detail.'&&
+     state.bodyCopy==='We live for the moment an idea clicks. Then we bring it to life, down to the last detail. From event management and branding to websites, digital marketing and live production, our Cape Town team brings every discipline together.'&&
      state.buttonCopy.startsWith('Meet the people behind it')&&state.href==='/our-studio/',state);
    ck('No horizontal overflow'+tag,state.scrollWidth<=width+2,state);
    await page.close();
