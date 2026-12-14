@@ -23,7 +23,7 @@ jobs:
           import assert from 'node:assert/strict';
           import {randomUUID} from 'node:crypto';
           const base='https://showset-web-production.up.railway.app';
-          const expected='20d48d28f3b1585088330c1deff7822dbdf3b9dc';
+          const expected='56c2e5b12ac9c8b11d323bc981e3fbe2c1b129a4';
           let ready=false;
           for(let i=0;i<45;i++){
             try{
