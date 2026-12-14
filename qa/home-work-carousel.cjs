@@ -87,7 +87,32 @@ const width=1440;
   await page.waitForTimeout(950);
   const resumeEnd=await gallery.evaluate(el=>el.scrollLeft);
   ck('Home auto-scroll resumes promptly after mouse moves away',resumeEnd-resumeStart>12,{resumeStart,resumeEnd});
-  await cards.nth(1).click();
+  // Exercise a real pointer click after drag and autoplay on whichever
+  // equivalent link the visitor actually sees, including a repeated card.
+  // The original may be outside the clipped carousel viewport.
+  const target=await page.evaluate(href=>{
+   const rail=document.querySelector('#case-rail'),rect=rail.getBoundingClientRect();
+   const links=[...rail.querySelectorAll('a[href]')].filter(a=>a.getAttribute('href')===href);
+   const visible=()=>links.map(a=>{const r=a.getBoundingClientRect();return {a,left:Math.max(r.left,rect.left),right:Math.min(r.right,rect.right),top:Math.max(r.top,rect.top),bottom:Math.min(r.bottom,rect.bottom)}}).filter(r=>r.right-r.left>40&&r.bottom-r.top>40).sort((a,b)=>(b.right-b.left)-(a.right-a.left))[0];
+   let found=visible();
+   if(!found){
+    const original=links.find(a=>a.hasAttribute('data-case-slide'));
+    if(!original)return null;
+    rail.scrollLeft+=original.getBoundingClientRect().left-rect.left;
+    found=visible();
+   }
+   if(!found)return null;
+   return {x:(found.left+found.right)/2,y:(found.top+found.bottom)/2};
+  },pageUrl('made-to-be-remembered'));
+  ck('A visible Elmboog project link can be reached after dragging',!!target,target);
+  if(!target)throw new Error('No visible target project');
+  await page.mouse.move(target.x,target.y);
+  await page.waitForTimeout(100);
+  // Hover stops movement. Confirm hit-testing before clicking, not just href.
+  const hit=await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('a[href]')?.getAttribute('href'),target);
+  ck('Pointer targets the correct visible project',hit===pageUrl('made-to-be-remembered'),hit);
+  if(hit!==pageUrl('made-to-be-remembered'))throw new Error('Carousel hit-test did not reach expected project');
+  await page.mouse.click(target.x,target.y);
   await page.waitForURL(url=>url.pathname===pageUrl('made-to-be-remembered'));
   await page.waitForSelector('[data-case-experience]');
   ck('Homepage card retains project page transition',new URL(page.url()).pathname===pageUrl('made-to-be-remembered'));
