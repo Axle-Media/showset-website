@@ -94,7 +94,7 @@ jobs:
       - name: Validate SEO source and canonical link rules
         run: npm run check:seo
       - name: Verify analytics privacy and event hooks (mocked)
-        run: node qa/analytics-consent.cjs && node qa/meta-pixel-consent.cjs
+        run: node qa/analytics-consent.cjs && node qa/meta-pixel-consent.cjs && node qa/measurement-funnel.cjs
       - name: Public route, metadata and performance checks
         run: node qa/railway-public.cjs
       - name: Existing homepage and navigation motion regression checks
