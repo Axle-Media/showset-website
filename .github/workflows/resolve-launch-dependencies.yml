@@ -1,0 +1,33 @@
+name: SHOWSET resolve launch dependencies
+on:
+  push:
+    branches: [deploy/railway-node]
+    paths: ['.github/workflows/resolve-launch-dependencies.yml']
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve compatible dependency fixes without running package scripts
+        run: |
+          npm install --package-lock-only --ignore-scripts --save-exact linkedom@0.18.15
+          npm update next --package-lock-only --ignore-scripts
+          npm audit fix --package-lock-only --ignore-scripts || true
+          mkdir -p qa-results/dependency-resolution
+          npm audit --omit=dev --package-lock-only --audit-level=moderate --json > qa-results/dependency-resolution/audit.json || true
+          node -e 'let a=require("./qa-results/dependency-resolution/audit.json");console.log("RESOLVED_AUDIT "+JSON.stringify({counts:a.metadata?.vulnerabilities,findings:a.vulnerabilities,error:a.error}))'
+          git diff -- package.json package-lock.json > qa-results/dependency-resolution/dependencies.patch
+          cp package.json package-lock.json qa-results/dependency-resolution/
+          echo 'PATCH_BEGIN'
+          cat qa-results/dependency-resolution/dependencies.patch
+          echo 'PATCH_END'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dependency-resolution
+          path: qa-results/dependency-resolution/
