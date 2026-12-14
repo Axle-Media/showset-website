@@ -21,7 +21,7 @@ for(const root of ['content','lib/concept-12']) {
     }
   }
 }
-const root=resolve('public'),out=join(root,'media/optimized');
+const root=resolve('public'),out=join(root,'media/optimized/v3');
 await mkdir(out,{recursive:true});
 const manifest={};
 let created=0,originalBytes=0,smallBytes=0;
@@ -34,14 +34,15 @@ for(const src of [...sources].sort()){
   if(!width||!height||orientation>1||pages>1||metadata.hasAlpha||width<640)continue;
   const priority=prioritySources.has(src);
   const variants=[];
-  const hash=createHash('sha256').update(await readFile(file)).digest('hex').slice(0,20);
   const widths=priority?[...new Set([480,640,768,960].filter(w=>w<width).concat(mobileCrops.has(src)?[width]:[]))]:[480,960,1440].filter(w=>w<width);
   for(const w of widths){
-    const name=hash+'-'+w+'w'+(priority?'-mobile-v2':'')+'.webp';
     const buffer=await sharp(file).resize({width:w,withoutEnlargement:true}).webp({quality:priority?76:82,effort:priority?6:4,smartSubsample:priority}).toBuffer();
     if(buffer.length>=size*.9)continue;
+    // Hash the actual encoded bytes, not the source: encoder changes must
+    // create a new immutable URL even when the original photo is unchanged.
+    const name=createHash('sha256').update(buffer).digest('hex')+'-'+w+'w.webp';
     await writeFile(join(out,name),buffer);
-    variants.push({src:'/media/optimized/'+name,width:w});
+    variants.push({src:'/media/optimized/v3/'+name,width:w});
     created++;
     if(w===480){originalBytes+=size;smallBytes+=buffer.length}
   }
