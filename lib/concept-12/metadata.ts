@@ -2,7 +2,7 @@ import type { PageData } from "@/lib/types";
 export const siteOrigin = "https://showset.co.za";
 export const organisation = siteOrigin + "/#organisation";
 export const serviceCatalog = siteOrigin + "/#services";
-export const siteDescription = "SHOWSET is a Cape Town events and creative agency bringing event management, branding, digital marketing and production together.";
+export const siteDescription = "Showset is a Cape Town events and creative agency bringing event management, branding, digital marketing and production together.";
 export function canonicalURL(route: string) {
   return siteOrigin + (route === "/services/" ? "/" : route);
 }
@@ -12,13 +12,13 @@ export function pageMetadata(title: string, description: string, route: string, 
   const photo = safeImage(image);
   return {
     title, description, alternates: { canonical: url },
-    openGraph: { type: "website" as const, title, description, url, siteName: "SHOWSET", locale: "en_ZA", images: [{url: photo, alt: title}] },
+    openGraph: { type: "website" as const, title, description, url, siteName: "Showset", locale: "en_ZA", images: [{url: photo, alt: title}] },
     twitter: { card: "summary_large_image" as const, title, description, images: [photo] },
   };
 }
 export function conceptMetadata(page: PageData) {
   const label = page.seo.title || page.title;
-  return pageMetadata(label.includes("SHOWSET") ? label : label + " | SHOWSET",
+  return pageMetadata(label.includes("Showset") ? label : label + " | Showset",
     page.seo.description || page.sections[0]?.body || siteDescription, page.route,
     page.caseExperience?.openingImage || page.sections[0]?.image);
 }
@@ -44,7 +44,7 @@ export function conceptSchema(page: PageData) {
     items.push({"@type":"ListItem",position:items.length+1,name:page.title,item:url});
     graph.push({"@type":"BreadcrumbList","@id":url+"#breadcrumbs",itemListElement:items});
   }
-  if(url===siteOrigin+"/") graph.push({"@type":"OfferCatalog","@id":serviceCatalog,name:"SHOWSET services",itemListElement:Object.entries(services).map(([route,name],index)=>({"@type":"Offer",position:index+1,itemOffered:{"@type":"Service","@id":siteOrigin+route+"#service",name,url:siteOrigin+route,provider:{"@id":organisation}}}))});
+  if(url===siteOrigin+"/") graph.push({"@type":"OfferCatalog","@id":serviceCatalog,name:"Showset services",itemListElement:Object.entries(services).map(([route,name],index)=>({"@type":"Offer",position:index+1,itemOffered:{"@type":"Service","@id":siteOrigin+route+"#service",name,url:siteOrigin+route,provider:{"@id":organisation}}}))});
   if(services[page.route]) graph.push({"@type":"Service","@id":url+"#service",name:services[page.route],serviceType:services[page.route],description:meta.description,url,provider:{"@id":organisation},mainEntityOfPage:{"@id":url+"#webpage"},areaServed:[{"@type":"City",name:"Cape Town"},{"@type":"Country",name:"South Africa"}]});
   if(page.route.startsWith("/work/")) graph.push({"@type":"CreativeWork","@id":url+"#project",name:page.title,description:meta.description,url,image:meta.openGraph.images[0].url,creator:{"@id":organisation},...(page.caseExperience?.demo?{genre:"Creative concept study"}:{}),mainEntityOfPage:{"@id":url+"#webpage"}});
   return {"@context":"https://schema.org","@graph":graph};
