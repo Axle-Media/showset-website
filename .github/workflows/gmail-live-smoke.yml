@@ -1,0 +1,48 @@
+name: SHOWSET Gmail live smoke test
+on:
+  push:
+    branches: [deploy/railway-node]
+    paths: ['.github/workflows/gmail-live-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: showset-gmail-live-smoke
+  cancel-in-progress: false
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify target release and send one labelled test enquiry
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {randomUUID} from 'node:crypto';
+          const base='https://showset-web-production.up.railway.app';
+          const expected='809957ac827b9c6df30b61b5c4e491cebff9e584';
+          let ready=false;
+          for(let i=0;i<45;i++){
+            try{
+              const r=await fetch(base+'/release.json/',{cache:'no-store',signal:AbortSignal.timeout(4000)});
+              if(r.ok&&(await r.json()).commit===expected){ready=true;break}
+            }catch{}
+            await new Promise(resolve=>setTimeout(resolve,4000));
+          }
+          assert(ready,'Expected Gmail release was not reachable; no email sent');
+          const key=randomUUID();
+          const result=await fetch(base+'/api/contact.php/',{
+            method:'POST',headers:{Origin:base,'Content-Type':'application/json','Idempotency-Key':key},
+            body:JSON.stringify({name:'SHOWSET email integration test',email:'hello@showset.co.za',message:'Automated Railway-to-Gmail API delivery test. No client enquiry. Test reference: '+key}),
+            signal:AbortSignal.timeout(25000)
+          });
+          const data=await result.json();
+          console.log(JSON.stringify({status:result.status,ok:data.ok,code:data.code,testReference:key}));
+          assert.equal(result.status,200);
+          assert.equal(data.ok,true);
+          assert.equal(data.code,'accepted_for_delivery');
+          console.log('Gmail API accepted the test enquiry; verify mailbox receipt separately.');
+          JS
