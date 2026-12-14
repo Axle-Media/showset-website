@@ -16,7 +16,7 @@ const check=(name,ok,detail)=>{checks.push({name,pass:!!ok,detail});console.log(
    await page.waitForSelector('[data-concept-ready=true]');
    await page.evaluate(()=>document.fonts.ready);
    const geometry=await page.evaluate(()=>{
-    const lines=[...document.querySelectorAll('.hero-title > .line')];
+    const lines=[...document.querySelectorAll('.hero-title > .line')].filter(line=>line.getClientRects().length>0);
     const hero=document.querySelector('.hero-foreground').getBoundingClientRect();
     const service=document.querySelector('.services-panel-heading');
     const first=service.children[0],second=service.children[1];
