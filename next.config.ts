@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async redirects() {
     return [
+      { source: '/:path*', has: [{type:'host',value:'www\\.showset\\.co\\.za'}], destination: 'https://showset.co.za/:path*', permanent: true },
       { source: '/work/behind-every-moment', destination: '/work/provault/', permanent: true },
       { source: '/work/atmosphere-is-everything', destination: '/work/the-amaze-ball/', permanent: true },
     ];
@@ -38,8 +39,8 @@ const nextConfig: NextConfig = {
         { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
       ] },
-      { source: '/:path*', has: [{ type: 'host', value: '(?:www\\\\.)?showset\\\\.co\\\\.za' }],
-        headers: [{key:'Strict-Transport-Security',value:'max-age=86400'}] },
+      ...['showset\\.co\\.za','www\\.showset\\.co\\.za'].map(value=>({ source: '/:path*', has: [{ type: 'host' as const, value }],
+        headers: [{key:'Strict-Transport-Security',value:'max-age=86400'}] })),
       ...['/media/:path*','/fonts/:path*','/brand/:path*','/concept-12/:path*'].map(source=>({source,headers:[{key:'Cache-Control',value:'public, max-age=604800, stale-while-revalidate=86400'}]})),
       { source: '/:path*', has: [{ type: 'host', value: '.*\\.up\\.railway\\.app' }],
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
