@@ -64,9 +64,10 @@ async function inspect(browser,profile,route){
    const webPage=graph.find(n=>n['@id']===expected+'#webpage');
    check('initial HTML page entity matches canonical',webPage?.url===expected);
    const serviceRoutes=['/events-experiences/','/creative-design/','/digital-marketing/','/content-production/'];
-   const primary=serviceRoutes.includes(route)?expected+'#service':route.startsWith('/work/')?expected+'#project':['/','/services/','/our-studio/'].includes(route)?'https://showset.co.za/#organisation':null;
+   const primary=serviceRoutes.includes(route)?expected+'#service':route.startsWith('/work/')?expected+'#project':['/','/services/','/our-studio/'].includes(route)||route==='/contact/'?'https://showset.co.za/#organisation':route==='/our-work/'?expected+'#portfolio':null;
    if(primary)check('initial HTML primary entity',webPage?.mainEntity?.['@id']===primary);
    if(serviceRoutes.includes(route)||route.startsWith('/work/'))check('primary entity defined in graph',graph.some(n=>n['@id']===primary));
+   if(route==='/our-work/')check('portfolio entity references actual public case studies',graph.some(n=>n['@type']==='ItemList'&&n['@id']===expected+'#portfolio'&&n.itemListElement?.length===3));
    check('initial HTML has substantive authored text',initialSeo.publicText.join(' ').length>=100);
   }
   const details=await page.evaluate(()=>{
