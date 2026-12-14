@@ -94,10 +94,7 @@ export function SiteLayout({
           )?.items[i];
           return {
             title: item.title,
-            description:
-              item.description !== seed?.description
-                ? item.description
-                : undefined,
+            description: item.description,
             href: item.href !== seed?.href ? safeHref(item.href) : undefined,
           };
         }),
@@ -109,11 +106,10 @@ export function SiteLayout({
         }),
       configure: (data: Record<string, { preview: string }>) => {
         const home = catalog.home || page,
-          s = home.sections.find((x) => x.type === "services"),
-          seed = defaultPages.home.sections.find((x) => x.type === "services");
+          s = home.sections.find((x) => x.type === "services");
         s?.items.forEach((item, i) => {
           const key = ["events", "creative", "digital", "production"][i];
-          if (data[key] && item.description !== seed?.items[i]?.description)
+          if (data[key])
             data[key].preview = item.description;
         });
       },

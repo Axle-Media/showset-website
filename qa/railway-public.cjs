@@ -44,6 +44,11 @@ async function inspect(browser,profile,route){
    const scope=doc.querySelector('.view.is-current')||doc.querySelector('main')||doc.body;
    return {
     primaryHeadings:scope.querySelectorAll('h1').length,
+    mainElements:doc.querySelector('#main')?.querySelectorAll('*').length??null,
+    activeElements:scope.querySelectorAll('*').length,
+    authoredBlocks:[...scope.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,summary,figcaption')].filter(el=>!el.closest('noscript,.dot-colour-reveal,.case-gallery-clone')).map(el=>el.textContent.replace(/[^\p{L}\p{N}]+/gu,' ').trim().toLowerCase()).filter(Boolean),
+    pageSchema:JSON.parse(doc.querySelector('#showset-page-schema')?.textContent||'null'),
+    publicText:[...scope.querySelectorAll('h1,h2,h3,p')].filter(el=>!el.closest('noscript')).map(el=>el.textContent.replace(/\s+/g,' ').trim()).filter(Boolean),
     emptyHeadings:[...scope.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(h=>!h.textContent.trim()).map(h=>({id:h.id,tag:h.tagName,className:h.className})),
     missingAlt:[...scope.querySelectorAll('img:not([alt])')].map(i=>i.getAttribute('src')),
    };
@@ -52,11 +57,26 @@ async function inspect(browser,profile,route){
   check('initial HTML no empty headings',initialSeo.emptyHeadings.length===0,initialSeo.emptyHeadings);
   check('initial HTML image alt attributes',initialSeo.missingAlt.length===0,initialSeo.missingAlt);
   const expected='https://showset.co.za'+(route==='/services/'?'/':route);
+  if(!legal){
+   const graph=initialSeo.pageSchema?.['@graph']||[];
+   const webPage=graph.find(n=>n['@id']===expected+'#webpage');
+   check('initial HTML page entity matches canonical',webPage?.url===expected);
+   const serviceRoutes=['/events-experiences/','/creative-design/','/digital-marketing/','/content-production/'];
+   const primary=serviceRoutes.includes(route)?expected+'#service':route.startsWith('/work/')?expected+'#project':['/','/services/','/our-studio/'].includes(route)?'https://showset.co.za/#organisation':null;
+   if(primary)check('initial HTML primary entity',webPage?.mainEntity?.['@id']===primary);
+   if(serviceRoutes.includes(route)||route.startsWith('/work/'))check('primary entity defined in graph',graph.some(n=>n['@id']===primary));
+   check('initial HTML has substantive authored text',initialSeo.publicText.join(' ').length>=100);
+  }
   const details=await page.evaluate(()=>{
-   const current=document.querySelector('.view.is-current')||document.body;
+   const current=document.querySelector('.view.is-current')||document.querySelector('main')||document.body;
    const visibleImages=[...current.querySelectorAll('img')].filter(i=>{const r=i.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight});
    const nav=performance.getEntriesByType('navigation')[0];
    return {
+    mainElements:document.querySelector('#main')?.querySelectorAll('*').length??null,
+    activeElements:current.querySelectorAll('*').length,
+    inactiveElements:[...document.querySelectorAll('.view:not(.is-current)')].reduce((n,view)=>n+1+view.querySelectorAll('*').length,0),
+    carouselClones:current.querySelectorAll('.case-gallery-clone').length,
+    authoredBlocks:[...current.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,summary,figcaption')].filter(el=>!el.closest('noscript,.dot-colour-reveal,.case-gallery-clone')).map(el=>el.textContent.replace(/[^\p{L}\p{N}]+/gu,' ').trim().toLowerCase()).filter(Boolean),
     title:document.title,canonical:document.querySelector('link[rel="canonical"]')?.href,
     og:document.querySelector('meta[property="og:title"]')?.content,
     schema:[...document.querySelectorAll('script[type="application/ld+json"]')].map(s=>JSON.parse(s.textContent)),
@@ -79,7 +99,18 @@ async function inspect(browser,profile,route){
   check('inactive primary headings excluded from accessibility tree',details.inactiveH1.every(h=>h.inert&&h.hidden&&h.ariaHidden==='true'),details.inactiveH1);
   check('active headings contain text',details.activeEmptyHeadings.length===0,details.activeEmptyHeadings);
   check('all rendered images have alt attributes',details.missingAlt.length===0,details.missingAlt);
-  result.seo={initial:initialSeo,rendered:{documentH1Count:details.documentH1Count,inactiveH1:details.inactiveH1,emptyAlt:details.emptyAlt,missingAlt:details.missingAlt,activeEmptyHeadings:details.activeEmptyHeadings}};
+  // Compare unique authored text rather than raw HTML bytes, which include
+  // inactive route scenes, animation markup, and repeated carousel cards.
+  // Report differences for investigation; this is not SEOptimer's algorithm.
+  const initialBlocks=new Set(initialSeo.authoredBlocks),renderedBlocks=new Set(details.authoredBlocks);
+  const renderedOnly=[...renderedBlocks].filter(s=>!initialBlocks.has(s));
+  const initialOnly=[...initialBlocks].filter(s=>!renderedBlocks.has(s));
+  const parity={initialBlocks:initialBlocks.size,renderedBlocks:renderedBlocks.size,sharedBlocks:initialBlocks.size-initialOnly.length,
+   renderedOnly,initialOnly,initialMainElements:initialSeo.mainElements,renderedMainElements:details.mainElements,
+   initialActiveElements:initialSeo.activeElements,renderedActiveElements:details.activeElements,inactiveElements:details.inactiveElements,carouselClones:details.carouselClones};
+  console.log('CONTENT_PARITY '+JSON.stringify({profile:profile.name,route,...parity}));
+  check('authored content parity before and after hydration',initialOnly.length===0&&renderedOnly.length===0,{initialOnly,renderedOnly});
+  result.seo={parity,initial:initialSeo,rendered:{documentH1Count:details.documentH1Count,inactiveH1:details.inactiveH1,emptyAlt:details.emptyAlt,missingAlt:details.missingAlt,activeEmptyHeadings:details.activeEmptyHeadings}};
   check('no horizontal document overflow',details.width<=details.viewport+2,{width:details.width,viewport:details.viewport});
   check('no broken visible images',!details.brokenVisibleImages.length,details.brokenVisibleImages);
   result.metrics={...details.vitals,ttfb:details.ttfb,dcl:details.dcl,resourceTransferBytes:details.resourceTransferBytes};
@@ -94,6 +125,7 @@ async function inspect(browser,profile,route){
     await link.click();
     await page.waitForFunction(()=>location.pathname==='/our-work/'&&document.querySelector('.view.is-current')?.dataset.view==='work',{timeout:12000});
     check('client navigation canonical',await page.locator('link[rel="canonical"]').getAttribute('href')==='https://showset.co.za/our-work/');
+    check('client navigation page schema',await page.evaluate(()=>JSON.parse(document.querySelector('#showset-page-schema').textContent)['@graph'].some(node=>node['@type']==='CollectionPage'&&node.url==='https://showset.co.za/our-work/')));
     await page.goBack();
     await page.waitForFunction(()=>location.pathname==='/'&&document.querySelector('.view.is-current')?.dataset.view==='home',{timeout:12000});
     check('back navigation',true);
