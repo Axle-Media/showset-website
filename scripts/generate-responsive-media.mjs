@@ -21,7 +21,7 @@ for(const root of ['content','lib/concept-12']) {
     }
   }
 }
-const root=resolve('public'),out=join(root,'media/optimized/v3');
+const root=resolve('public'),legacyOut=join(root,'media/optimized'),out=join(legacyOut,'v3');
 await mkdir(out,{recursive:true});
 const manifest={};
 let created=0,originalBytes=0,smallBytes=0;
@@ -34,6 +34,8 @@ for(const src of [...sources].sort()){
   if(!width||!height||orientation>1||pages>1||metadata.hasAlpha||width<640)continue;
   const priority=prioritySources.has(src);
   const variants=[];
+  // Keep the immediately preceding release's URLs available for already-open tabs.
+  const legacyHash=createHash('sha256').update(await readFile(file)).digest('hex').slice(0,20);
   const widths=priority?[...new Set([480,640,768,960].filter(w=>w<width).concat(mobileCrops.has(src)?[width]:[]))]:[480,960,1440].filter(w=>w<width);
   for(const w of widths){
     const buffer=await sharp(file).resize({width:w,withoutEnlargement:true}).webp({quality:priority?76:82,effort:priority?6:4,smartSubsample:priority}).toBuffer();
@@ -42,6 +44,7 @@ for(const src of [...sources].sort()){
     // create a new immutable URL even when the original photo is unchanged.
     const name=createHash('sha256').update(buffer).digest('hex')+'-'+w+'w.webp';
     await writeFile(join(out,name),buffer);
+    await writeFile(join(legacyOut,legacyHash+'-'+w+'w'+(priority?'-mobile-v2':'')+'.webp'),buffer);
     variants.push({src:'/media/optimized/v3/'+name,width:w});
     created++;
     if(w===480){originalBytes+=size;smallBytes+=buffer.length}
