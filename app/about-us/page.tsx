@@ -159,6 +159,8 @@ const styles = `
 .about-preview .about-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:var(--about-grid-gap)}
 .about-preview .about-text-link{color:var(--teal);font-size:14px!important;font-weight:650;white-space:normal}
 .about-preview .about-text-link:hover{text-decoration:underline;text-underline-offset:4px}
+.about-preview .about-section-heading > .about-text-link{color:var(--ice);text-decoration:none}
+.about-preview .about-section-heading > .about-text-link:is(:hover,:focus-visible){color:var(--teal);text-decoration:none}
 .about-preview #portfolio-section{padding:0;background:none;overflow:visible}
 .about-preview .about-proof{border-top:1px solid var(--line);margin-top:var(--about-heading-gap);padding-top:var(--about-heading-gap)}
 .about-preview .about-proof-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--about-grid-gap);margin:var(--about-copy-gap) 0 var(--about-heading-gap)}
