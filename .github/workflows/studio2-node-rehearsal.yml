@@ -1,0 +1,36 @@
+name: Studio 2.0 Railway baseline rehearsal
+on:
+  push:
+    branches: [integration/studio2-node-reconcile-20261215]
+    paths: ['.github/workflows/studio2-node-rehearsal.yml']
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Rehearse only verified Studio delta on current Railway source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/integration/studio2-node-reconcile-20261215"
+          BASE=67a5ceacc5b9ae56ed435078b7b9958e91f1891f
+          STUDIO=fe1bb9c2e83568e4054c67378e9a98915e5739ca
+          LIVE=298525d10521a1972ba9047c506f3cc51fb7729d
+          git merge-base --is-ancestor "$LIVE" HEAD
+          git merge-base --is-ancestor "$BASE" "$STUDIO"
+          git diff --binary "$BASE" "$STUDIO" > /tmp/studio-delta.patch
+          result=0
+          git apply --3way --index /tmp/studio-delta.patch || result=$?
+          echo "APPLY_RESULT=$result"
+          echo "CONFLICTS_BEGIN"
+          git diff --name-only --diff-filter=U
+          echo "CONFLICTS_END"
+          git status --short
+          echo "No push, deployment or infrastructure changes performed."
+          exit "$result"
