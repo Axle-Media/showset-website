@@ -27,7 +27,7 @@
 }
 .heading span {color:#12baaf}
 .copy {font-size:14px;line-height:1.55;margin:0 0 17px;color:#faf9fd}
-.copy a {text-decoration:underline;text-underline-offset:3px;color:#faf9fd}
+.copy a {text-decoration:underline;text-underline-offset:3px;color:#faf9fd;white-space:nowrap}
 .actions {display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .actions button {
  appearance:none;min-height:44px;border-radius:8px;border:1px solid #12baaf;
@@ -38,12 +38,9 @@
 .actions button:focus-visible,.copy a:focus-visible {outline:2px solid #12baaf;outline-offset:3px}
 :global(body.menu-open) .panel {visibility:hidden;pointer-events:none}
 @media(max-width:600px) {
- .panel {inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));width:auto;padding:17px;border-radius:15px}
+ .panel {inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));width:auto;padding:17px;border-radius:15px;text-align:center}
+ .heading,.copy {text-align:center}
+ .copy a {display:block;margin-top:4px}
 }
 @media(prefers-reduced-motion:reduce){.actions button{transition:none}}
 
-.choices{display:grid;gap:8px;margin:0 0 16px;font-size:14px}
-.choices label{display:flex;align-items:center;gap:9px;cursor:pointer;min-height:28px}
-.choices input{width:18px;height:18px;margin:0;accent-color:#12baaf;flex:none}
-.choices input:focus-visible{outline:2px solid #12baaf;outline-offset:3px}
-.save{grid-column:1/-1}
