@@ -321,8 +321,10 @@ export function bindConcept(
             if (visual && !visual.querySelector("img")) {
               const img = document.createElement("img");
               img.alt = "";
-              img.loading = "lazy";
-              img.decoding = "async";
+              // Set reflected attributes explicitly: the SSR DOM implementation
+              // does not reliably serialize the browser loading/decoding properties.
+              img.setAttribute("loading", "lazy");
+              img.setAttribute("decoding", "async");
               img.setAttribute("fetchpriority", "low");
               visual.replaceChildren(img);
               visual.classList.remove("service-digital");
