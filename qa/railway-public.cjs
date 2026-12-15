@@ -63,7 +63,8 @@ async function inspect(browser,profile,route){
   check('initial HTML no empty headings',initialSeo.emptyHeadings.length===0,initialSeo.emptyHeadings);
   check('initial HTML image alt attributes',initialSeo.missingAlt.length===0,initialSeo.missingAlt);
   const expected='https://showset.co.za'+(route==='/services/'?'/':route);
-  const expectedPage=pages.find(p=>p.route===(route==='/services/'?'/':route));
+  // The legacy services alias retains its own authored metadata while canonicalising to home.
+  const expectedPage=pages.find(p=>p.route===route);
   if(expectedPage){
    check('single concise initial description',initialSeo.descriptions.length===1&&initialSeo.descriptions[0]===expectedPage.seo.description,initialSeo.descriptions);
    check('descriptive logo link text',initialSeo.logoLinks.length>=2&&initialSeo.logoLinks.every(t=>t==='Showset home'),initialSeo.logoLinks);
