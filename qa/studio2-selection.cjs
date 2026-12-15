@@ -78,7 +78,8 @@ fs.mkdirSync(out, { recursive: true });
     await p.getByRole("heading", { name: "Change this image" }).waitFor();
     await p.screenshot({ path: path.join(out, "replace-image-controls.png") });
     const canvas = p.frameLocator("iframe");
-    await canvas.locator(".desktop-navigation a").first().click();
+    await canvas.locator("#services-button").hover();
+    await canvas.locator(".desktop-navigation .nav-service-link").first().click();
     await p
       .getByRole("heading", { name: "Header navigation", exact: true })
       .waitFor();
@@ -112,8 +113,9 @@ fs.mkdirSync(out, { recursive: true });
       }
     });
     await p.getByLabel("Link text", { exact: true }).first().blur();
+    await canvas.locator("#services-button").hover();
     await canvas
-      .locator(".desktop-navigation a")
+      .locator(".desktop-navigation .nav-service-link")
       .first()
       .filter({ hasText: "Events editing test" })
       .waitFor();
@@ -201,7 +203,8 @@ fs.mkdirSync(out, { recursive: true });
         ?.getAttribute("src")
         ?.startsWith("blob:"),
     );
-    await canvas.locator(".desktop-navigation a").first().click();
+    await canvas.locator("#services-button").hover();
+    await canvas.locator(".desktop-navigation .nav-service-link").first().click();
     await p
       .getByRole("heading", { name: "Header navigation", exact: true })
       .waitFor();
@@ -213,7 +216,8 @@ fs.mkdirSync(out, { recursive: true });
     await p
       .getByRole("button", { name: "Interactive preview", exact: true })
       .click();
-    await canvas.locator(".desktop-navigation a").first().click();
+    await canvas.locator("#services-button").hover();
+    await canvas.locator(".desktop-navigation .nav-service-link").first().click();
     await p
       .getByRole("heading", { name: "Events & Experiences", exact: false })
       .first()
@@ -227,7 +231,7 @@ fs.mkdirSync(out, { recursive: true });
     await p
       .getByRole("button", { name: "Return to editing", exact: true })
       .click();
-    await canvas.locator(".desktop-navigation a").last().click();
+    await canvas.locator(".desktop-navigation > a.nav-text").last().click();
     await p
       .getByRole("heading", { name: "Header navigation", exact: true })
       .waitFor();
