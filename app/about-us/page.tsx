@@ -69,7 +69,7 @@ export default function AboutUsPage() {
     <main id="main" className="about-main">
       <section className="about-hero">
         <div className="about-inner">
-          <h1>Events run by the<br className="about-desktop-break" /> people who <em>plan them<span>.</span></em></h1>
+          <h1>Events run by the<br className="about-desktop-break" /> <em>people who plan them<span>.</span></em></h1>
           <p>Three founders. One hands-on team. From the first conversation to the last guest leaving, we are right there with you.</p>
           <div className="about-actions"><a className="solid-link" href="/contact/#contact-form">Start a conversation <span aria-hidden="true"><svg className="showset-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" focusable="false"><path d="M7 7h10v10 M7 17 17 7" /></svg></span></a><a className="text-arrow-link" href="#about-work">See our work <span aria-hidden="true"><svg className="showset-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" focusable="false"><path d="M7 7h10v10 M7 17 17 7" /></svg></span></a></div>
         </div>
