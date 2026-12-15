@@ -57,6 +57,7 @@ export default function AboutUsPage() {
   const mobile = source.querySelector(".mobile-panel")?.outerHTML || "";
   const footer = source.querySelector(".footer")?.outerHTML || "";
   const carousel = source.querySelector("#case-carousel")?.outerHTML || "";
+  const closing = source.querySelector("#ending")?.outerHTML || "";
 
   return <div className="concept-12-root legal-page about-preview">
     <style>{styles}</style>
@@ -105,7 +106,7 @@ export default function AboutUsPage() {
         </div>
       </section>
       <section className="about-section about-testimonial"><div className="about-inner"><blockquote><p>“[A real client quote about working with the Showset founders.]”</p><cite>Client name and company to confirm</cite></blockquote></div></section>
-      <section className="about-cta"><div className="about-inner"><div><h2>Got an event coming up?</h2><p>Tell us what you have in mind. We will take it from there.</p></div><a className="about-button about-dark" href="/contact/#contact-form">Send a brief <span aria-hidden="true">↗</span></a></div></section>
+      <div dangerouslySetInnerHTML={{ __html: closing }} />
     </main>
     <div dangerouslySetInnerHTML={{ __html: footer }} />
   </div>;
@@ -118,14 +119,13 @@ const styles = `
 .about-preview .about-hero{position:relative;isolation:isolate;overflow:hidden;padding:calc(var(--header-height) + clamp(58px,6vw,96px)) 0 clamp(36px,4vw,58px);background:radial-gradient(ellipse at 12% 0%,var(--navy) 0%,transparent 80%)}
 .about-preview .about-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url('/concept-12/1b616f1453439459e46f.svg') no-repeat center center / cover;opacity:.28;mask-image:linear-gradient(to bottom,#000 0%,#000 58%,transparent 100%)}
 .about-preview #main h1{font-size:var(--showset-photo-size)!important;max-width:1130px;margin:0 0 clamp(24px,2.8vw,40px)}
-.about-preview #main h2{margin:0 0 var(--about-heading-gap)}
+.about-preview #main h2:not(#ending h2){margin:0 0 var(--about-heading-gap)}
 .about-preview #main h3:not(.case-story h3){margin:0 0 var(--about-copy-gap)}
-.about-preview #main h2 span,.about-preview #main h3:not(.case-story h3) span{color:var(--teal)}
+.about-preview #main h2:not(#ending h2) span,.about-preview #main h3:not(.case-story h3) span{color:var(--teal)}
 .about-preview #main h1 em span,.about-preview #main h2 em span{color:var(--ice)}
-.about-preview #main p:not(.case-story p){color:rgba(250,249,253,.78);margin:0}
+.about-preview #main p:not(.case-story p):not(#ending p){color:rgba(250,249,253,.78);margin:0}
 .about-preview .about-hero p{max-width:600px}
 .about-preview .about-actions{display:flex;align-items:center;flex-wrap:wrap;gap:28px;margin-top:clamp(21px,2.5vw,31px)}
-.about-preview .about-button{display:inline-flex;align-items:center;justify-content:space-between;gap:24px;min-height:43px;border-radius:100px;padding:11px 15px 11px 17px;font:650 14px/1.3 var(--body-font);border:1px solid transparent;max-width:100%;transition:background-color .25s,border-color .25s,color .25s}
 .about-preview .about-section{padding:var(--about-section-space) 0}
 .about-preview .about-team{padding-top:0}
 .about-preview .about-founders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--about-grid-gap)}
@@ -174,12 +174,6 @@ const styles = `
 .about-preview .about-testimonial blockquote{margin:0 auto;max-width:850px}
 .about-preview #main .about-testimonial blockquote p{font-family:var(--display)!important;font-size:var(--showset-card-size)!important;line-height:1.45!important;color:var(--ice);letter-spacing:var(--v12-head-tracking)!important}
 .about-preview .about-testimonial cite{display:block;color:var(--muted);font-size:14px;font-style:normal;margin-top:18px}
-.about-preview .about-cta{background:var(--teal);color:var(--deep);padding:clamp(58px,5vw,88px) 0}
-.about-preview .about-cta .about-inner{display:flex;align-items:center;justify-content:space-between;gap:var(--about-heading-gap)}
-.about-preview #main .about-cta h2{margin:0 0 var(--about-copy-gap);color:var(--deep)}
-.about-preview #main .about-cta p{color:var(--deep)}
-.about-preview .about-dark{background:var(--deep);color:var(--ice);flex-shrink:0;border-color:var(--deep)}
-.about-preview .about-dark:is(:hover,:focus-visible){background:var(--navy2);border-color:var(--navy2)}
 @media(max-width:1200px){.about-preview .about-services,.about-preview .about-proof-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:601px) and (max-width:950px){.about-preview .about-founders{grid-template-columns:1fr}.about-preview .about-founder{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center}.about-preview .about-portrait{aspect-ratio:4/4.1}}
 @media(max-width:600px){
@@ -193,11 +187,9 @@ const styles = `
 .about-preview .about-section-heading{flex-direction:column;align-items:center;gap:12px;margin-bottom:var(--about-heading-gap)}
 .about-preview #main .about-section-heading h2{margin:0}
 .about-preview .about-section-heading .about-text-link{padding-block:4px}
-.about-preview #main :is(.about-team,.about-band,.about-proof,.about-testimonial,.about-cta) :is(h2,h3,p,cite){text-align:center}
+.about-preview #main :is(.about-team,.about-band,.about-proof,.about-testimonial) :is(h2,h3,p,cite){text-align:center}
 .about-preview .about-role,.about-preview .about-metrics,.about-preview .about-proof-grid{text-align:center}
 .about-preview .about-service .about-text-link{align-self:center}
-.about-preview .about-cta .about-inner{align-items:center;flex-direction:column;text-align:center}
-.about-preview .about-button{gap:12px}
 }
 @media(max-width:360px){.about-preview .about-proof-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.about-preview *{scroll-behavior:auto!important}.about-preview .about-portrait-motion,.about-preview .about-portrait-front{transition:none}.about-preview .about-portrait-motion img{display:none}}
