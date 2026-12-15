@@ -158,7 +158,7 @@ const styles = `
 .about-preview .about-proof-placeholder span,.about-preview .about-proof-placeholder small{display:block;font-size:14px}
 .about-preview .about-proof-placeholder small,.about-preview .about-metrics small{color:var(--muted);margin-top:6px}
 .about-preview .about-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--about-grid-gap)}
-.about-preview .about-metrics>div{border-top:1px solid var(--teal);padding-top:15px}
+.about-preview .about-metrics>div{border-top:1px solid var(--teal);padding-top:clamp(24px,2.1vw,32px)}
 .about-preview .about-metrics strong{display:block;font-family:var(--display);font-size:var(--showset-card-size);font-weight:650;letter-spacing:var(--v12-head-tracking)}
 .about-preview .about-metrics small{display:block;font-size:14px}
 .about-preview .about-services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--about-grid-gap)}
