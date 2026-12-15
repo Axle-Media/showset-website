@@ -165,7 +165,9 @@ const styles = `
 .about-preview .about-proof-placeholder span,.about-preview .about-proof-placeholder small{display:block;font-size:14px}
 .about-preview .about-proof-placeholder small,.about-preview .about-metrics small{color:var(--muted);margin-top:6px}
 .about-preview .about-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--about-grid-gap)}
-.about-preview .about-metrics>div{border-top:1px solid var(--teal);padding-top:clamp(24px,2.1vw,32px)}
+.about-preview .about-metrics>div{position:relative;padding-top:calc(clamp(24px,2.1vw,32px) + 1px)}
+.about-preview .about-metrics>div::before{content:"";position:absolute;top:0;left:0;width:85%;height:1px;background:var(--teal);pointer-events:none}
+@media(max-width:600px){.about-preview .about-metrics>div::before{left:50%;transform:translateX(-50%)}}
 .about-preview .about-metrics strong{display:block;font-family:var(--display);font-size:var(--showset-card-size);font-weight:650;letter-spacing:var(--v12-head-tracking)}
 .about-preview .about-metrics small{display:block;font-size:14px}
 .about-preview .about-services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--about-grid-gap)}
