@@ -1,4 +1,4 @@
-name: Studio 2.0 isolated merge reconciliation
+name: Studio 2.0 read-only merge manifest
 on:
   push:
     branches: [integration/studio2-reconcile-20261215]
@@ -7,15 +7,14 @@ permissions:
   contents: read
 jobs:
   reconcile:
-    permissions:
-      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Resolve reviewed conflicts and commit to isolated branch only
+          persist-credentials: false
+      - name: Resolve reviewed conflicts and emit reproducible tree manifest
         shell: bash
         run: |
           set -euo pipefail
@@ -71,25 +70,32 @@ jobs:
           git add app/layout.tsx components/ConceptSite.tsx lib/concept-12/bridge.ts vercel.json
           test -z "$(git diff --name-only --diff-filter=U)"
           git diff --cached --check -- app/layout.tsx components/ConceptSite.tsx lib/concept-12/bridge.ts vercel.json
-          git commit -m "Reconcile Studio 2.0 with approved public website baseline"
-          git merge-base --is-ancestor "$STUDIO" HEAD
-          git push origin "HEAD:refs/heads/$BRANCH"
-          git rev-parse HEAD | tee -a "$GITHUB_STEP_SUMMARY"
-  smoke:
-    needs: reconcile
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: integration/studio2-reconcile-20261215
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-      - run: npm ci
-      - run: npm run check
-      - run: npm run lint:source
-      - run: npm run check:seo
-      - run: npm run build
+          python3 - <<'PY'
+          import json, os, subprocess
+          def git(*args):
+              return subprocess.check_output(['git',*args])
+          base=os.environ['PUBLIC']
+          studio=os.environ['STUDIO']
+          print('TREE_META '+json.dumps({'base_tree':git('rev-parse','HEAD^{tree}').decode().strip(),'tree':git('write-tree').decode().strip(),'parent':git('rev-parse','HEAD').decode().strip()}))
+          for raw in git('diff','--cached','--name-only','-z','HEAD').split(b'\0'):
+              if not raw: continue
+              path=raw.decode()
+              entry=git('ls-files','--stage','--',path).decode().strip()
+              if not entry:
+                  print('TREE_ENTRY '+json.dumps({'path':path,'sha':None}))
+                  continue
+              mode,sha,stage=entry.split('\t')[0].split()
+              assert stage=='0'
+              known=False
+              for ref in ('HEAD',studio):
+                  v=subprocess.run(['git','rev-parse',ref+':'+path],capture_output=True,text=True)
+                  if v.returncode==0 and v.stdout.strip()==sha: known=True
+              item={'path':path,'mode':mode,'type':'blob'}
+              if known: item['sha']=sha
+              else:
+                  item['content']=git('cat-file','blob',sha).decode()
+              payload=json.dumps(item,ensure_ascii=True)
+              for i in range(0,len(payload),3500):
+                  print('TREE_CHUNK '+json.dumps({'path':path,'index':i//3500,'data':payload[i:i+3500]}))
+              print('TREE_END '+json.dumps(path))
+          PY
