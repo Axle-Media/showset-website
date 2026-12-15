@@ -146,6 +146,8 @@ const styles = `
 .about-preview .about-band{background:var(--navy)}
 .about-preview .about-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--about-grid-gap)}
 .about-preview .about-values>div{border-top:1px solid var(--teal);padding-top:var(--about-copy-gap)}
+.about-preview #main .about-values p{max-width:30ch;text-wrap:balance}
+@media(max-width:600px){.about-preview #main .about-values p{margin-inline:auto}}
 .about-preview .about-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:var(--about-grid-gap)}
 .about-preview .about-text-link{color:var(--teal);font-size:14px!important;font-weight:650;white-space:normal}
 .about-preview .about-text-link:hover{text-decoration:underline;text-underline-offset:4px}
