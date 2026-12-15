@@ -51,8 +51,8 @@ const base=process.env.SHOWSET_BASE_URL||'http://127.0.0.1:3000';
   for(const width of [320,375,390,430,1440]){
    await page.setViewportSize({width,height:844});await open();await panel.waitFor();
    const layout=await panel.evaluate(el=>{const h=el.querySelector('h2'),p=el.querySelector('p'),a=p.querySelector('a'),range=document.createRange();range.selectNodeContents(a);return {heading:getComputedStyle(h).textAlign,copy:getComputedStyle(p).textAlign,linkLines:range.getClientRects().length,linkDisplay:getComputedStyle(a).display,overflow:el.scrollWidth>el.clientWidth+1}});
-   assert.equal(layout.heading,width<=600?'center':'start' === layout.heading?'start':'left');
-   assert.equal(layout.copy,width<=600?'center':'start' === layout.copy?'start':'left');
+   assert(width<=600?layout.heading==='center':['left','start'].includes(layout.heading));
+   assert(width<=600?layout.copy==='center':['left','start'].includes(layout.copy));
    assert.equal(layout.linkLines,1);assert.equal(layout.overflow,false);
    if(width<=600)assert.equal(layout.linkDisplay,'block');
    await panel.getByRole('button',{name:'Decline',exact:true}).click();
