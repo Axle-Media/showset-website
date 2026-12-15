@@ -69,21 +69,21 @@ export default function AboutUsPage() {
     <main id="main" className="about-main">
       <section className="about-hero">
         <div className="about-inner">
-          <h1>Events run by the<br className="about-desktop-break" /> <em>people who plan them<span>.</span></em></h1>
+          <h1>Events run by the<br className="about-desktop-break" /> <em>people who plan them<span className="headline-period" data-period-tone="light">.</span></em></h1>
           <p>Three founders. One hands-on team. From the first conversation to the last guest leaving, we are right there with you.</p>
           <div className="about-actions"><a className="solid-link" href="/contact/#contact-form">Start a conversation <span aria-hidden="true"><svg className="showset-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" focusable="false"><path d="M7 7h10v10 M7 17 17 7" /></svg></span></a><a className="text-arrow-link" href="#about-work">See our work <span aria-hidden="true"><svg className="showset-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" focusable="false"><path d="M7 7h10v10 M7 17 17 7" /></svg></span></a></div>
         </div>
       </section>
       <section className="about-section about-team" id="about-team">
         <div className="about-inner">
-          <h2>Three founders. <em>Every event<span>.</span></em></h2>
+          <h2>Three founders. <em>Every event<span className="headline-period" data-period-tone="light">.</span></em></h2>
           <div className="about-founders">{founders.map((person, index) => <FounderCard key={person.role} person={person} index={index} />)}</div>
           <p className="about-team-note"><strong>No handovers to strangers.</strong> No layers between you and the people making it happen. Just us, doing what we love.</p>
         </div>
       </section>
       <section className="about-section about-band">
         <div className="about-inner">
-          <h2>Serious about the work. <em>Not ourselves<span>.</span></em></h2>
+          <h2>Serious about the work. <em>Not ourselves<span className="headline-period" data-period-tone="light">.</span></em></h2>
           <div className="about-values">
             <div><h3>We show up<span>.</span></h3><p>We are there when it matters, not just when it is easy.</p></div>
             <div><h3>We care<span>.</span></h3><p>Good people, good work and the details that make a difference.</p></div>
@@ -124,7 +124,8 @@ const styles = `
 .about-preview #main h2:not(#ending h2){margin:0 0 var(--about-heading-gap)}
 .about-preview #main h3:not(.case-story h3){margin:0 0 var(--about-copy-gap)}
 .about-preview #main h2:not(#ending h2) span,.about-preview #main h3:not(.case-story h3) span{color:var(--teal)}
-.about-preview #main h1 em span,.about-preview #main h2 em span{color:var(--ice)}
+.about-preview #main :is(h1,h2,h3) em > .headline-period[data-period-tone="light"]{color:var(--ice)!important}
+.about-preview #main #ending .accent-text .service-period{color:var(--ice)!important}
 .about-preview #main p:not(.case-story p):not(#ending p){color:rgba(250,249,253,.78);margin:0}
 .about-preview .about-hero p{max-width:600px}
 .about-preview .about-actions{display:flex;align-items:center;flex-wrap:wrap;gap:28px;margin-top:clamp(21px,2.5vw,31px)}
