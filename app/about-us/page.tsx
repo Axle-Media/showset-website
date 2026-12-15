@@ -63,7 +63,7 @@ export default function AboutUsPage() {
         <div className="about-inner">
           <h1>Events run by the<br className="about-desktop-break" /> people who <em>plan them<span>.</span></em></h1>
           <p>Three founders. One hands-on team. From the first conversation to the last guest leaving, we are right there with you.</p>
-          <div className="about-actions"><a className="solid-link about-button about-primary" href="/contact/#contact-form">Start a conversation <span aria-hidden="true">↗</span></a><a className="about-button about-secondary" href="#about-work">See our work <span aria-hidden="true">↓</span></a></div>
+          <div className="about-actions"><a className="solid-link" href="/contact/#contact-form">Start a conversation <span aria-hidden="true"><svg className="showset-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" focusable="false"><path d="M7 7h10v10 M7 17 17 7" /></svg></span></a><a className="text-arrow-link" href="#about-work">See our work <span aria-hidden="true"><svg className="showset-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" focusable="false"><path d="M7 7h10v10 M7 17 17 7" /></svg></span></a></div>
         </div>
       </section>
       <section className="about-section about-team" id="about-team">
@@ -119,11 +119,8 @@ const styles = `
 .about-preview #main h1 em span,.about-preview #main h2 em span{color:var(--ice)}
 .about-preview #main p:not(.case-story p){color:rgba(250,249,253,.78);margin:0}
 .about-preview .about-hero p{max-width:600px}
-.about-preview .about-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(21px,2.5vw,31px)}
+.about-preview .about-actions{display:flex;align-items:center;flex-wrap:wrap;gap:28px;margin-top:clamp(21px,2.5vw,31px)}
 .about-preview .about-button{display:inline-flex;align-items:center;justify-content:space-between;gap:24px;min-height:43px;border-radius:100px;padding:11px 15px 11px 17px;font:650 14px/1.3 var(--body-font);border:1px solid transparent;max-width:100%;transition:background-color .25s,border-color .25s,color .25s}
-.about-preview .about-primary{background:var(--teal);color:var(--deep);border-color:var(--teal)}
-.about-preview .about-secondary{border-color:var(--line);color:var(--ice)}
-.about-preview .about-primary:is(:hover,:focus-visible),.about-preview .about-secondary:is(:hover,:focus-visible){background:var(--showset-button-hover);color:var(--showset-button-ink);border-color:var(--showset-button-hover)}
 .about-preview .about-section{padding:var(--about-section-space) 0}
 .about-preview .about-team{padding-top:0}
 .about-preview .about-founders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--about-grid-gap)}
@@ -185,7 +182,7 @@ const styles = `
 .about-preview .about-desktop-break{display:none}
 .about-preview .about-hero{padding-top:calc(var(--header-height) + 52px);text-align:center}
 .about-preview .about-hero p,.about-preview .about-team-note{margin-inline:auto}
-.about-preview .about-actions{justify-content:center}
+.about-preview .about-actions{justify-content:center;gap:10px 14px}
 .about-preview .about-founders,.about-preview .about-values,.about-preview .about-services,.about-preview .about-metrics{grid-template-columns:1fr}
 .about-preview .about-portrait{aspect-ratio:4/4.1}
 .about-preview .about-section-heading{flex-direction:column;align-items:center;gap:12px;margin-bottom:var(--about-heading-gap)}
