@@ -69,6 +69,8 @@ async function inspect(browser,profile,route){
    if(serviceRoutes.includes(route)||route.startsWith('/work/'))check('primary entity defined in graph',graph.some(n=>n['@id']===primary));
    if(route==='/our-work/')check('portfolio entity references actual public case studies',graph.some(n=>n['@type']==='ItemList'&&n['@id']===expected+'#portfolio'&&n.itemListElement?.length===3));
    check('initial HTML has substantive authored text',initialSeo.publicText.join(' ').length>=100);
+   if(['/','/our-studio/','/contact/',...serviceRoutes].includes(route))check('national and international reach visible in initial HTML',/South Africa/i.test(initialSeo.publicText.join(' '))&&/internationally/i.test(initialSeo.publicText.join(' ')));
+   if(serviceRoutes.includes(route))check('service reach includes South Africa and worldwide',graph.some(n=>n['@type']==='Service'&&n.areaServed?.includes('Worldwide')&&n.areaServed.some(a=>a.name==='South Africa')));
   }
   const details=await page.evaluate(()=>{
    const current=document.querySelector('.view.is-current')||document.querySelector('main')||document.body;
@@ -100,6 +102,9 @@ async function inspect(browser,profile,route){
   check('canonical',details.canonical===expected,details.canonical);
   check('title and social metadata',!!details.title&&!!details.og);
   check('valid structured data',details.schema.length>=1);
+  const org=details.schema.flatMap(s=>s['@graph']||[]).find(n=>n['@type']==='Organization');
+  check('organisation retains Cape Town base and worldwide service reach',org?.address?.addressLocality==='Cape Town'&&org?.areaServed?.includes('Worldwide')&&org.areaServed.some(a=>a.name==='South Africa'));
+  if(['/','/our-studio/','/our-work/','/contact/','/events-experiences/','/creative-design/','/digital-marketing/','/content-production/'].includes(route))check('national and international metadata',await page.locator('meta[name="description"]').getAttribute('content').then(s=>/South Africa/i.test(s)&&/internationally/i.test(s)));
   check('visible primary heading',details.visibleHeadings===1,details.visibleHeadings);
   check('inactive primary headings excluded from accessibility tree',details.inactiveH1.every(h=>h.inert&&h.hidden&&h.ariaHidden==='true'),details.inactiveH1);
   check('active headings contain text',details.activeEmptyHeadings.length===0,details.activeEmptyHeadings);

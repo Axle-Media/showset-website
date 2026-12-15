@@ -9,7 +9,7 @@ const {createHash}=require('node:crypto');
 // and assert the actual response, not a request to the default loopback host.
 const hostRequest=(pathname,host,extraHeaders={})=>new Promise((resolve,reject)=>{
  const url=new URL(pathname,base),transport=url.protocol==='https:'?https:http;
- const req=transport.request(url,{method:'GET',headers:{Host:host,...extraHeaders}},res=>{res.resume();res.once('end',()=>resolve({status:res.statusCode,headers:res.headers}))});
+ const req=transport.request(url,{method:'GET',headers:{Host:host,...extraHeaders}},res=>{const chunks=[];res.on('data',chunk=>chunks.push(chunk));res.once('end',()=>resolve({status:res.statusCode,headers:res.headers,body:Buffer.concat(chunks).toString('utf8')}))});
  req.setTimeout(10000,()=>req.destroy(new Error('host request timeout')));req.on('error',reject);req.end();
 });
 const base=process.env.SHOWSET_BASE_URL||'http://127.0.0.1:3000';
@@ -67,7 +67,15 @@ async function security(){
  check('editable originals remain revalidatable',mutable.status===200&&!/immutable/.test(mutable.headers.get('cache-control')||''),mutable.headers.get('cache-control'));
  check('HTML not immutable',!/immutable/.test(homeResponse.headers.get('cache-control')||''));
  const config=await fetch(base+'/api/analytics-config/');
- check('non-public host analytics disabled',(await config.json()).measurementId===null);
+ const disabled=await config.json();
+ check('non-public host analytics disabled',disabled.measurementId===null&&disabled.pixelId===null);
+ const productionConfig=await hostRequest('/api/analytics-config/','showset.co.za');
+ const productionIds=JSON.parse(productionConfig.body);
+ check('real production Host resolves both tracking IDs',productionConfig.status===200&&productionIds.measurementId==='G-TEST1234'&&productionIds.pixelId==='2678459872671253');
+ check('analytics config not cached',/no-store/.test(productionConfig.headers['cache-control']||''));
+ const spoof=await hostRequest('/api/analytics-config/','untrusted.example',{'X-Forwarded-Host':'showset.co.za'});
+ const spoofIds=JSON.parse(spoof.body);
+ check('forwarded hostname cannot activate trackers on unknown Host',spoofIds.measurementId===null&&spoofIds.pixelId===null);
  for(const target of ['/studio/','/studio-preview/','/local-studio-backup.html','/.env','/.env.local','/.git/config','/package.json','/package-lock.json','/api/studio/','/api/credentials/']){
   const r=await fetch(base+target,{redirect:'manual'});
   check('private path not exposed '+target,[403,404,308].includes(r.status)&&!(r.status===308&&((await fetch(new URL(r.headers.get('location'),base))).status===200)),r.status);

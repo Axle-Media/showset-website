@@ -46,7 +46,7 @@ jobs:
       - name: Start public-only release
         id: container
         run: |
-          docker run -d --name showset-qa -p 127.0.0.1:3000:3000 -e PORT=3000 showset-qa
+          docker run -d --name showset-qa -p 127.0.0.1:3000:3000 -e PORT=3000 -e GA4_MEASUREMENT_ID=G-TEST1234 showset-qa
           for attempt in $(seq 1 45); do
             if curl --fail --silent "$SHOWSET_BASE_URL/" >/dev/null; then exit 0; fi
             sleep 1
