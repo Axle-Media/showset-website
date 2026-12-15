@@ -60,13 +60,15 @@ fs.mkdirSync(out, { recursive: true });
     await p
       .getByLabel("Replace image", { exact: false })
       .setInputFiles("public/media/planning.webp");
-    await p.waitForFunction(() =>
-      document
+    await p.waitForFunction(() => {
+      const image = document
         .querySelector("iframe")
-        ?.contentDocument?.querySelector("#hero-photo>img")
-        ?.getAttribute("src")
-        ?.startsWith("blob:"),
-    );
+        ?.contentDocument?.querySelector("#hero-photo img");
+      return image?.getAttribute("src")?.startsWith("blob:") &&
+        image.currentSrc.startsWith("blob:") &&
+        !image.hasAttribute("srcset") &&
+        !image.closest("picture")?.querySelector("source");
+    });
     await p.getByRole("button", { name: "Layout", exact: true }).click();
     await p
       .frameLocator("iframe")
