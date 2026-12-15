@@ -211,21 +211,21 @@ const styles = `
   .about-preview :is(.about-founder,.about-service):focus-within{
     opacity:1;transform:none;animation:none!important;
   }
-  .about-preview .about-values>div[data-about-reveal="pending"]::before{
+  .about-preview :is(.about-values>div,.about-metrics>div)[data-about-reveal="pending"]::before{
     clip-path:inset(0 100% 0 0);
   }
-  .about-preview .about-values>div[data-about-reveal="entered"]::before{
+  .about-preview :is(.about-values>div,.about-metrics>div)[data-about-reveal="entered"]::before{
     animation:about-rule-reveal .85s var(--easing) backwards;
     animation-delay:var(--about-rise-delay,0ms);
   }
   @media(min-width:951px){
-    .about-preview :is(.about-founder,.about-service,.about-values>div):nth-child(2){--about-rise-delay:85ms}
-    .about-preview :is(.about-founder,.about-service,.about-values>div):nth-child(3){--about-rise-delay:170ms}
-    .about-preview :is(.about-founder,.about-service,.about-values>div):nth-child(4){--about-rise-delay:255ms}
+    .about-preview :is(.about-founder,.about-service,.about-values>div,.about-metrics>div):nth-child(2){--about-rise-delay:85ms}
+    .about-preview :is(.about-founder,.about-service,.about-values>div,.about-metrics>div):nth-child(3){--about-rise-delay:170ms}
+    .about-preview :is(.about-founder,.about-service,.about-values>div,.about-metrics>div):nth-child(4){--about-rise-delay:255ms}
   }
   @media(max-width:600px){
-    .about-preview .about-values>div[data-about-reveal="pending"]::before{clip-path:inset(0 50% 0 50%)}
-    .about-preview .about-values>div[data-about-reveal="entered"]::before{animation-name:about-rule-reveal-centred}
+    .about-preview :is(.about-values>div,.about-metrics>div)[data-about-reveal="pending"]::before{clip-path:inset(0 50% 0 50%)}
+    .about-preview :is(.about-values>div,.about-metrics>div)[data-about-reveal="entered"]::before{animation-name:about-rule-reveal-centred}
   }
 }
 @keyframes about-card-rise{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:none}}
