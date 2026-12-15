@@ -111,7 +111,7 @@ const styles = `
 .about-preview .about-main{overflow:clip}
 .about-preview .about-inner{width:100%;max-width:none;margin-inline:auto;padding-inline:var(--gutter)}
 .about-preview .about-hero{position:relative;isolation:isolate;overflow:hidden;padding:calc(var(--header-height) + clamp(58px,6vw,96px)) 0 clamp(36px,4vw,58px);background:radial-gradient(ellipse at 12% 0%,var(--navy) 0%,transparent 80%)}
-.about-preview .about-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url('/concept-12/1b616f1453439459e46f.svg') repeat center top / clamp(700px,80vw,1250px) auto;opacity:.28;mask-image:linear-gradient(to bottom,#000 0%,#000 58%,transparent 100%)}
+.about-preview .about-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url('/concept-12/1b616f1453439459e46f.svg') no-repeat center center / cover;opacity:.28;mask-image:linear-gradient(to bottom,#000 0%,#000 58%,transparent 100%)}
 .about-preview #main h1{font-size:var(--showset-photo-size)!important;max-width:1130px;margin:0 0 clamp(24px,2.8vw,40px)}
 .about-preview #main h2{margin:0 0 var(--about-heading-gap)}
 .about-preview #main h3:not(.case-story h3){margin:0 0 var(--about-copy-gap)}
