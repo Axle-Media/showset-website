@@ -2,6 +2,14 @@ const { chromium } = require(process.env.SHOWSET_PLAYWRIGHT_MODULE || "playwrigh
 const assert = require("node:assert/strict");
 const base = process.env.SHOWSET_BASE_URL || "http://localhost:3001";
 const fixture = require("node:path").resolve("public/brand/approved-wordmark.png");
+const caseGalleryCount = require("../content/pages.json")["made-to-be-remembered"].caseExperience.gallery.length;
+const assertCaseMediaCoverage = async (page, iframe) => {
+  // Two opening photographs, three chapter originals, and every gallery original.
+  assert.equal(await page.getByRole("button", {name: /^Edit image:/}).count(), 5 + caseGalleryCount);
+  assert.equal(await iframe.locator("[data-case-image]").count(), caseGalleryCount);
+  for (let index = 1; index <= caseGalleryCount; index++)
+    assert.equal(await page.getByRole("button", {name: "Edit image: Gallery photograph " + index, exact: true}).count(), 1);
+};
 
 (async () => {
   const browser = await chromium.launch({
@@ -31,7 +39,7 @@ const fixture = require("node:path").resolve("public/brand/approved-wordmark.png
         const doc = document.querySelector("iframe")?.contentDocument;
         const images = [...(doc?.querySelectorAll(selector) || [])];
         return images.length > 0 && images.every((image) =>
-          image.getAttribute("src")?.startsWith("blob:")
+          image.getAttribute("src")?.startsWith("blob:") && !image.hasAttribute("srcset") && !image.closest("picture")?.querySelector("source")
         );
       }, selector);
     };
@@ -55,13 +63,13 @@ const fixture = require("node:path").resolve("public/brand/approved-wordmark.png
     assert.equal(await page.getByRole("button", {name: /^Edit image:/}).count(), 1);
     await replace("Edit image: Our Work hero photograph", ".work-hero .simple-bg img");
     await choosePage("/work/made-to-be-remembered/");
-    assert.equal(await page.getByRole("button", {name: /^Edit image:/}).count(), 8);
+    await assertCaseMediaCoverage(page, iframe);
     await replace(
       "Edit image: Brief chapter photograph",
       '[data-case-chapter="0"] .case-chapter-photo img, [data-case-story-image="0"] img'
     );
     await replace("Edit image: Gallery photograph 2", '[data-case-image="1"] img');
-    await replace("Edit image: Opening photograph", ".case-opening-first > img");
+    await replace("Edit image: Opening photograph", ".case-opening-first img");
     // Portfolio cards use the linked case's photograph as their only owner.
     await choosePage("/our-work/");
     await page.waitForFunction(() =>
@@ -94,7 +102,7 @@ const fixture = require("node:path").resolve("public/brand/approved-wordmark.png
     });
     await page.reload();
     await choosePage("/work/made-to-be-remembered/");
-    assert.equal(await page.getByRole("button", {name: /^Edit image:/}).count(), 8);
+    await assertCaseMediaCoverage(page, iframe);
     await page.waitForFunction(() => {
       const doc = document.querySelector("iframe")?.contentDocument;
       const chapter = [...(doc?.querySelectorAll('[data-case-chapter="0"] .case-chapter-photo img, [data-case-story-image="0"] img') || [])];
