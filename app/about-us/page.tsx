@@ -70,7 +70,7 @@ export default function AboutUsPage() {
         <div className="about-inner">
           <h2>Three founders. <em>Every event<span>.</span></em></h2>
           <div className="about-founders">{founders.map((person, index) => <FounderCard key={person.role} person={person} index={index} />)}</div>
-          <p className="about-team-note">No handovers to strangers. No layers between you and the people making it happen. Just us, doing what we love.</p>
+          <p className="about-team-note"><strong>No handovers to strangers.</strong> No layers between you and the people making it happen. Just us, doing what we love.</p>
         </div>
       </section>
       <section className="about-section about-band">
@@ -141,7 +141,8 @@ const styles = `
 @media(hover:hover) and (pointer:fine){.about-preview .about-portrait:hover .about-portrait-motion{opacity:1}.about-preview .about-portrait:hover .about-portrait-front{opacity:0}}
 .about-preview .about-founder-body{padding:var(--about-card-padding)}
 .about-preview .about-role{display:block;font-size:14px;font-weight:650;color:var(--teal);margin-bottom:12px}
-.about-preview .about-team-note{margin-top:var(--about-heading-gap)!important;max-width:850px}
+.about-preview .about-team-note{margin-top:var(--about-heading-gap)!important;max-width:none;width:100%}
+.about-preview .about-team-note strong{font-weight:700}
 .about-preview .about-band{background:var(--navy)}
 .about-preview .about-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--about-grid-gap)}
 .about-preview .about-values>div{border-top:1px solid var(--teal);padding-top:var(--about-copy-gap)}
