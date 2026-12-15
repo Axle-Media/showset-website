@@ -1,0 +1,177 @@
+name: Studio 2.0 integrated Railway acceptance
+
+on:
+  push:
+    branches: [integration/studio2-node-reconcile-20261215]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: showset-studio2-node-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      SHOWSET_BASE_URL: http://127.0.0.1:3000
+      SHOWSET_PLAYWRIGHT_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test Gmail API transport with mocked responses
+        run: node --experimental-strip-types qa/gmail-transport.mjs
+      - name: Build exact Railway release container
+        run: docker build --build-arg RAILWAY_GIT_COMMIT_SHA="${GITHUB_SHA}" -t showset-qa .
+      - name: Start public-only release
+        id: container
+        run: |
+          docker run -d --name showset-qa -p 127.0.0.1:3000:3000 -e PORT=3000 -e GA4_MEASUREMENT_ID=G-TEST1234 showset-qa
+          for attempt in $(seq 1 45); do
+            if curl --fail --silent "$SHOWSET_BASE_URL/" >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          docker logs showset-qa
+          exit 1
+      - name: Verify release, sitemap and private editor exclusion
+        run: |
+          node --input-type=module -e '
+          import assert from "node:assert/strict";
+          const base=process.env.SHOWSET_BASE_URL;
+          const release=await (await fetch(base+"/release.json/")).json();
+          assert.equal(release.commit,process.env.GITHUB_SHA);
+          const sitemap=await (await fetch(base+"/sitemap.xml")).text();
+          assert(sitemap.includes("https://showset.co.za/"));
+          assert(!sitemap.includes("/services/"));
+          for(const route of ["/studio/","/studio/next/","/studio/next/preview/","/studio-preview/","/local-studio-backup.html"]){
+            assert.equal((await fetch(base+route)).status,404,route);
+          }
+          const llmsResponse=await fetch(base+"/llms.txt");
+          assert.equal(llmsResponse.status,200);
+          const llms=await llmsResponse.text();
+          assert(llms.startsWith("# Showset"));
+          const urls=[...llms.matchAll(/\]\((https:\/\/showset\.co\.za\/[^)]*)\)/g)].map(match=>match[1]);
+          const sitemapURLs=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1]);
+          assert.equal(new Set(urls).size,urls.length,"Duplicate discovery links");
+          assert.deepEqual([...urls].sort(),[...sitemapURLs].sort(),"AI index and sitemap must agree");
+          const robots=await (await fetch(base+"/robots.txt")).text();
+          assert(robots.includes("User-agent: *")&&robots.includes("Disallow: /api/")&&!/Disallow:\s*\/\s*$/m.test(robots));
+          console.log("AI discovery index, canonical links and crawler baseline verified");
+          const legacy=await fetch(base+"/work/atmosphere-is-everything/",{redirect:"manual"});
+          assert.equal(legacy.status,308);
+          assert.equal(new URL(legacy.headers.get("location"),base).pathname,"/work/the-amaze-ball/");
+          const current=await fetch(base+"/work/atmosphere-is-everything/");
+          assert.equal(current.status,200);
+          assert.equal(new URL(current.url).pathname,"/work/the-amaze-ball/");
+          console.log("Release, sitemap, legacy redirect and private editor checks passed");'
+      - name: Validate contact API without sending real email
+        run: node qa/contact-api.cjs
+      - name: Install browser QA dependencies
+        id: browsers
+        run: |
+          npm install --no-save --no-package-lock playwright axe-core lighthouse
+          npx playwright install --with-deps chromium webkit
+      - name: Validate SEO source and canonical link rules
+        run: npm run check:seo
+      - name: Verify analytics privacy and event hooks (mocked)
+        run: node qa/analytics-consent.cjs && node qa/meta-pixel-consent.cjs && node qa/measurement-funnel.cjs
+      - name: Public route, metadata and performance checks
+        run: node qa/railway-public.cjs
+      - name: Existing homepage and navigation motion regression checks
+        if: always()
+        run: |
+          qa_status=0
+          node qa/home-work-carousel.cjs || qa_status=1
+          node qa/carousel-playback.cjs || qa_status=1
+          node qa/homepage-motion-parity.cjs || qa_status=1
+          node qa/home-manifesto-stacked-layout.cjs || qa_status=1
+          node qa/instant-route-top.cjs || qa_status=1
+          node qa/hard-refresh.cjs || qa_status=1
+          exit "$qa_status"
+      - name: Launch security, accessibility and resource baseline
+        if: always() && steps.container.outcome == 'success' && steps.browsers.outcome == 'success'
+        run: node qa/launch-readiness.cjs
+      - name: Production dependency vulnerability audit
+        if: always() && steps.container.outcome == 'success'
+        run: |
+          mkdir -p qa-results/launch
+          status=0
+          npm audit --omit=dev --package-lock-only --audit-level=moderate --json > qa-results/launch/npm-audit.json || status=$?
+          node -e 'const a=require("./qa-results/launch/npm-audit.json");console.log("DEPENDENCY_AUDIT "+JSON.stringify({counts:a.metadata?.vulnerabilities,findings:Object.values(a.vulnerabilities||{}).map(v=>({name:v.name,severity:v.severity,fixAvailable:v.fixAvailable})),error:a.error?.code}));'
+          exit "$status"
+      - name: Lighthouse desktop and mobile template baselines
+        if: always() && steps.container.outcome == 'success' && steps.browsers.outcome == 'success'
+        run: node qa/launch-lighthouse.cjs
+      - name: Store browser measurements and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: showset-railway-public-qa
+          path: qa-results/
+          if-no-files-found: warn
+      - name: Container diagnostics
+        if: always()
+        run: docker logs showset-qa || true
+
+  studio2:
+    name: Studio 2.0 local editor and recovery
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Component model and cloud security contract
+        run: |
+          node qa/studio2-model.cjs
+          node qa/studio2-cloud-contract.cjs
+          node qa/studio2-save-coordinator.cjs
+          node qa/studio2-cloud-originals.cjs
+          node qa/studio2-public-template-parity.cjs
+          node qa/studio2-cloud-schema.cjs
+          node qa/studio2-release.cjs
+          node qa/studio2-staging-release.cjs
+      - name: Install isolated browser tooling
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Actual Next.js editing, media, conflicts and reversible motion
+        env:
+          SHOWSET_BASE_URL: http://127.0.0.1:3002
+          SHOWSET_PLAYWRIGHT_CHANNEL: chromium
+          SHOWSET_QA_OUTPUT: qa-results/studio2
+        run: |
+          npm run dev -- --hostname 127.0.0.1 -p 3002 >/tmp/showset-studio2.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for attempt in $(seq 1 45); do
+            if curl --fail --silent http://127.0.0.1:3002/studio/next/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node qa/studio2-builder.cjs
+          node qa/studio2-selection.cjs
+          node qa/studio2-existing-media.cjs
+          node qa/studio2-existing-text.cjs
+          node qa/studio2-template-sections.cjs
+          node qa/studio2-native-rebuild.cjs
+          node qa/studio2-native-editorial.cjs
+          node qa/studio2-recovery.cjs
+          node qa/studio2-motion.cjs
+          node qa/studio2-touch.cjs
+      - name: Archive Studio screenshots and recordings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: showset-studio2-browser-evidence
+          path: |
+            qa-results/studio2/*.png
+            qa-results/studio2/video/*.webm
+            qa-results/studio2/motion-video/*.webm
+          if-no-files-found: ignore
