@@ -16,7 +16,7 @@ type Founder = { name: string; role: string; copy: string; portrait?: string; gi
 const founders: Founder[] = [
   { name: "Sammy Gorman", role: "Events & experiences", copy: "The organiser. Making the big picture happen without losing sight of the little things." },
   { name: "Wayne van Schalkwyk", role: "Live & production", copy: "The problem solver. Keeping the show moving, even when the unexpected happens." },
-  { name: "James Geldenhuys", role: "Creative & digital", copy: "The ideas person. Turning a good brief into something people actually remember.", gif: "https://media1.tenor.com/m/Ns-juEQlpkwAAAAd/calculating-alan.gif" },
+  { name: "James Geldenhuys", role: "Creative & digital", copy: "The ideas person. Turning a good brief into something people actually remember.", gif: "https://media1.tenor.com/m/8thjMy0CfgkAAAAd/jim-carrey-bruce-almighty.gif" },
 ];
 const serviceDescriptions: Record<string, string> = {
   "/events-experiences/": "Conferences, launches and celebrations.",
