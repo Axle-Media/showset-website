@@ -49,6 +49,10 @@ async function inspect(browser,profile,route){
     activeElements:scope.querySelectorAll('*').length,
     authoredBlocks:[...scope.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,summary,figcaption')].filter(el=>!el.closest('noscript,.dot-colour-reveal,.case-gallery-clone')).map(el=>el.textContent.replace(/[^\p{L}\p{N}]+/gu,' ').trim().toLowerCase()).filter(Boolean),
     pageSchema:JSON.parse(doc.querySelector('#showset-page-schema')?.textContent||'null'),
+    descriptions:[...doc.querySelectorAll('meta[name="description"]')].map(m=>m.content),
+    snippetRules:[...doc.querySelectorAll('meta[name="robots"],meta[name="googlebot"]')].map(m=>m.content),
+    logoLinks:[...doc.querySelectorAll('a.brand[href]')].map(a=>a.textContent.trim()),
+    previewLoading:scope.querySelector('[data-service-visual="2"] img')?.getAttribute('loading')||null,
     publicText:[...scope.querySelectorAll('h1,h2,h3,p')].filter(el=>!el.closest('noscript')).map(el=>el.textContent.replace(/\s+/g,' ').trim()).filter(Boolean),
     emptyHeadings:[...scope.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(h=>!h.textContent.trim()).map(h=>({id:h.id,tag:h.tagName,className:h.className})),
     missingAlt:[...scope.querySelectorAll('img:not([alt])')].map(i=>i.getAttribute('src')),
@@ -59,6 +63,20 @@ async function inspect(browser,profile,route){
   check('initial HTML no empty headings',initialSeo.emptyHeadings.length===0,initialSeo.emptyHeadings);
   check('initial HTML image alt attributes',initialSeo.missingAlt.length===0,initialSeo.missingAlt);
   const expected='https://showset.co.za'+(route==='/services/'?'/':route);
+  const expectedPage=pages.find(p=>p.route===(route==='/services/'?'/':route));
+  if(expectedPage){
+   check('single concise initial description',initialSeo.descriptions.length===1&&initialSeo.descriptions[0]===expectedPage.seo.description,initialSeo.descriptions);
+   check('descriptive logo link text',initialSeo.logoLinks.length>=2&&initialSeo.logoLinks.every(t=>t==='Showset home'),initialSeo.logoLinks);
+   check('description preserved after hydration',await page.locator('meta[name="description"]').getAttribute('content')===expectedPage.seo.description);
+  }
+  const restrictions=[...initialSeo.snippetRules,response.headers()['x-robots-tag']||''];
+  check('text snippets not restricted',!restrictions.some(s=>/\bnosnippet\b|\bmax-snippet\s*:\s*0\b/i.test(s)),restrictions);
+  if(route==='/'||route==='/services/'){
+   check('generated service preview lazy loaded in initial HTML',initialSeo.previewLoading==='lazy',initialSeo.previewLoading);
+   check('generated service preview remains lazy after hydration',await page.locator('.view.is-current [data-service-visual="2"] img').getAttribute('loading')==='lazy');
+   const width=await page.evaluate(s=>{const ctx=document.createElement('canvas').getContext('2d');ctx.font='14px Arial';return ctx.measureText(s).width},initialSeo.descriptions[0]);
+   check('homepage snippet conservative pixel-width estimate',width<=920,width);
+  }
   if(!legal){
    const graph=initialSeo.pageSchema?.['@graph']||[];
    const webPage=graph.find(n=>n['@id']===expected+'#webpage');
