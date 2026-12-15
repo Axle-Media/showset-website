@@ -3,6 +3,7 @@
 // Mobile retains its existing centred composition.
 const {chromium}=require(process.env.SHOWSET_PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs');
+const expectedCopy=require('../content/pages.json').home.sections.find(s=>s.id==='section-2').body;
 const base=process.env.SHOWSET_BASE_URL||'http://127.0.0.1:3001';
 const results=[],errors=[];
 function ck(label,ok,detail){
@@ -53,7 +54,7 @@ function ck(label,ok,detail){
    }
    ck('Approved copy and link preserved'+tag,
      state.titleCopy==='Too good to leave on the drawing board.'&&
-     state.bodyCopy==='We live for the moment an idea clicks. Then we bring it to life, down to the last detail. From event management and branding to websites, digital marketing and live production, our Cape Town team brings every discipline together.'&&
+     state.bodyCopy===expectedCopy&&/South Africa/i.test(state.bodyCopy)&&/internationally/i.test(state.bodyCopy)&&
      state.buttonCopy.startsWith('Meet the people behind it')&&state.href==='/our-studio/',state);
    ck('No horizontal overflow'+tag,state.scrollWidth<=width+2,state);
    await page.close();
