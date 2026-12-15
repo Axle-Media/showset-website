@@ -1,7 +1,10 @@
 import {NextRequest, NextResponse} from 'next/server';
 export const dynamic='force-dynamic';
 export function GET(request:NextRequest){
- const host=request.nextUrl.hostname.toLowerCase();
+ // Next standalone may construct nextUrl from its internal bind address.
+ // Use the actual HTTP Host, not an arbitrary X-Forwarded-Host supplied by a client.
+ const authority=(request.headers.get("host")||"").trim().toLowerCase();
+ const host=authority.replace(/:(?:80|443)$/,"");
  const production=host==='showset.co.za'||host==='www.showset.co.za';
  const preview=host==='showset-web-production.up.railway.app';
  const candidate=production?process.env.GA4_MEASUREMENT_ID:preview?process.env.GA4_PREVIEW_MEASUREMENT_ID:'';
