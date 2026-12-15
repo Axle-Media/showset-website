@@ -35,3 +35,8 @@ assert.deepEqual(Array.from(document.querySelectorAll('a'), a => a.getAttribute(
   '/api/contact', '/media/photo.webp', 'https://example.com/contact', '#contact',
 ], 'Canonical link normalisation must preserve fragments, queries and non-page URLs');
 console.log('Canonical internal-link regression checks passed.');
+
+// Curated alternative text describes image content without production-prompt details.
+const media=JSON.parse(readFileSync(new URL('../lib/concept-12/image-replacements.json', import.meta.url),'utf8'));
+for(const photo of media)assert(typeof photo.alt==='string'&&photo.alt.length<=125,`Review overly verbose curated image alt: ${photo.src}`);
+console.log('Curated image descriptions validated.');
