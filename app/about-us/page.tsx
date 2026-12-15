@@ -17,12 +17,17 @@ const founders: Founder[] = [
   { name: "Wayne van Schalkwyk", role: "Live & production", copy: "The problem solver. Keeping the show moving, even when the unexpected happens." },
   { name: "James Geldenhuys", role: "Creative & digital", copy: "The ideas person. Turning a good brief into something people actually remember." },
 ];
-const services = [
-  { title: "Events", body: "Conferences, launches, celebrations and experiences.", href: "/events-experiences/" },
-  { title: "Live & production", body: "Live shows, staging, film and photography.", href: "/content-production/" },
-  { title: "Creative", body: "Brand identities, design and creative campaigns.", href: "/creative-design/" },
-  { title: "Digital", body: "Websites, content and digital marketing.", href: "/digital-marketing/" },
-];
+const serviceDescriptions: Record<string, string> = {
+  "/events-experiences/": "Conferences, launches and celebrations.",
+  "/creative-design/": "Brand identities, design and creative campaigns.",
+  "/digital-marketing/": "Websites, content and digital marketing.",
+  "/content-production/": "Live shows, staging, film and photography.",
+};
+const services = defaultGlobals.header.services.map(({ label, href }) => ({
+  title: label,
+  href,
+  body: serviceDescriptions[href] ?? "",
+}));
 
 function FounderCard({ person, index }: { person: Founder; index: number }) {
   return <article className="about-founder">
