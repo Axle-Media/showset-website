@@ -143,7 +143,16 @@ export default function Preview() {
         if (!source.startsWith("asset:")) continue;
         const url = state.urls[source.slice(6)];
         const image = link.querySelector<HTMLImageElement>("img");
-        if (url && image && image.getAttribute("src") !== url) image.src = url;
+        if (url && image) {
+          // Linked cards must show the unpublished original on every viewport,
+          // not an older public derivative selected by picture or srcset.
+          const picture = image.parentElement;
+          if (picture?.hasAttribute("data-showset-picture"))
+            picture.replaceWith(image);
+          for (const attribute of ["srcset", "sizes", "width", "height", "data-image-placement"])
+            if (image.hasAttribute(attribute)) image.removeAttribute(attribute);
+          if (image.getAttribute("src") !== url) image.src = url;
+        }
       }
       root
         .querySelectorAll("[data-studio2-image-handle]")
