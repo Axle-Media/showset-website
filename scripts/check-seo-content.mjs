@@ -15,7 +15,7 @@ for (const [key, page] of Object.entries(pages)) {
   const title = page.seo?.title?.trim() || '';
   const description = page.seo?.description?.trim() || '';
   assert(title.length >= 4, `Missing SEO title: ${key}`);
-  const finalTitle = title.includes('SHOWSET') ? title : `${title} | SHOWSET`;
+  const finalTitle = title.includes('Showset') ? title : `${title} | Showset`;
   assert(!titles.has(finalTitle), `Duplicate SEO title: ${key}`);
   titles.add(finalTitle);
   if (key === 'home') {
@@ -26,7 +26,7 @@ for (const [key, page] of Object.entries(pages)) {
     `SEO description must be 75–300 characters: ${key} (${description.length})`);
   assert(!description.includes('—'), `Unapproved em dash in SEO description: ${key}`);
 }
-console.log(`Validated SEO metadata and unique routes for ${Object.keys(pages).length} SHOWSET pages.`);
+console.log(`Validated SEO metadata and unique routes for ${Object.keys(pages).length} Showset pages.`);
 
 const { document } = parseHTML('<a href="/contact">Contact</a><a href="/privacy-policy#cookies">Privacy</a><a href="/contact?source=site#contact-form">Form</a><a href="/contact/">Canonical</a><a href="/api/contact">API</a><a href="/media/photo.webp">Media</a><a href="https://example.com/contact">External</a><a href="#contact">Fragment</a>');
 normalizePublicLinks(document, {contact:'/contact/'});

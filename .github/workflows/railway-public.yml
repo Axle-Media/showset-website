@@ -69,7 +69,7 @@ jobs:
           const llmsResponse=await fetch(base+"/llms.txt");
           assert.equal(llmsResponse.status,200);
           const llms=await llmsResponse.text();
-          assert(llms.startsWith("# SHOWSET"));
+          assert(llms.startsWith("# Showset"));
           const urls=[...llms.matchAll(/\]\((https:\/\/showset\.co\.za\/[^)]*)\)/g)].map(match=>match[1]);
           const sitemapURLs=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1]);
           assert.equal(new Set(urls).size,urls.length,"Duplicate discovery links");
@@ -94,7 +94,7 @@ jobs:
       - name: Validate SEO source and canonical link rules
         run: npm run check:seo
       - name: Verify analytics privacy and event hooks (mocked)
-        run: node qa/analytics-consent.cjs
+        run: node qa/analytics-consent.cjs && node qa/meta-pixel-consent.cjs && node qa/measurement-funnel.cjs
       - name: Public route, metadata and performance checks
         run: node qa/railway-public.cjs
       - name: Existing homepage and navigation motion regression checks
@@ -104,6 +104,7 @@ jobs:
           node qa/home-work-carousel.cjs || qa_status=1
           node qa/carousel-playback.cjs || qa_status=1
           node qa/homepage-motion-parity.cjs || qa_status=1
+          node qa/home-manifesto-stacked-layout.cjs || qa_status=1
           node qa/instant-route-top.cjs || qa_status=1
           node qa/hard-refresh.cjs || qa_status=1
           exit "$qa_status"

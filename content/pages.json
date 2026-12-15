@@ -2,14 +2,14 @@
   "home": {
     "slug": "home",
     "route": "/",
-    "title": "SHOWSET | Events & Creative Agency",
+    "title": "Showset | Events & Creative Agency",
     "sections": [
       {
         "id": "section-1",
         "type": "hero",
         "headline": "Big ideas. Bold experiences.",
         "accent": "Brilliant execution.",
-        "body": "From concept to creation, SHOWSET brings brands, events and experiences to life.",
+        "body": "From concept to creation, Showset brings brands, events and experiences to life.",
         "image": "/media/showset/01-home-hero.webp",
         "pattern": true,
         "reveal": true,
@@ -36,7 +36,7 @@
         "type": "split",
         "headline": "Too good to leave",
         "accent": "on the drawing board.",
-        "body": "We live for the moment an idea clicks. Then we bring it to life, down to the last detail.",
+        "body": "We live for the moment an idea clicks. Then we bring it to life, down to the last detail. From event management and branding to websites, digital marketing and live production, our Cape Town team brings every discipline together.",
         "image": "",
         "pattern": true,
         "reveal": false,
@@ -225,8 +225,8 @@
       }
     ],
     "seo": {
-      "title": "Full-Service Events & Creative Agency Cape Town | SHOWSET",
-      "description": "SHOWSET is an events and creative agency in Cape Town, bringing event management, branding, digital marketing and production together."
+      "title": "Full-Service Events & Creative Agency Cape Town | Showset",
+      "description": "Showset is an events and creative agency in Cape Town, bringing event management, branding, digital marketing and production together."
     }
   },
   "events-experiences": {
@@ -545,7 +545,7 @@
       }
     ],
     "seo": {
-      "title": "Event Management & Production in Cape Town | SHOWSET",
+      "title": "Event Management & Production in Cape Town | Showset",
       "description": "We bring bold ideas and meticulous planning together to turn gatherings, corporate events and brand activations into memorable experiences."
     }
   },
@@ -800,7 +800,7 @@
       }
     ],
     "seo": {
-      "title": "Branding & Creative Design Agency Cape Town | SHOWSET",
+      "title": "Branding & Creative Design Agency Cape Town | Showset",
       "description": "We build identities, design systems, packaging, print and creative experiences with a clear point of view and a recognisable personality."
     }
   },
@@ -1067,7 +1067,7 @@
       }
     ],
     "seo": {
-      "title": "Website Design & Digital Marketing Cape Town | SHOWSET",
+      "title": "Website Design & Digital Marketing Cape Town | Showset",
       "description": "We create websites, campaigns, digital experiences and useful technology that connect brands and people with purpose."
     }
   },
@@ -1341,7 +1341,7 @@
       }
     ],
     "seo": {
-      "title": "Film, Photography & Live Production Cape Town | SHOWSET",
+      "title": "Film, Photography & Live Production Cape Town | Showset",
       "description": "We bring stories to life through film, photography, motion graphics, live streaming and technical event production, from first concept to final delivery."
     }
   },
@@ -1476,8 +1476,8 @@
       }
     ],
     "seo": {
-      "title": "About Our Events & Creative Agency in Cape Town | SHOWSET",
-      "description": "Meet SHOWSET, an events and creative agency connecting strategy, design, digital and production with practical people and considered execution."
+      "title": "About Our Events & Creative Agency in Cape Town | Showset",
+      "description": "Meet Showset, an events and creative agency connecting strategy, design, digital and production with practical people and considered execution."
     }
   },
   "our-work": {
@@ -1587,8 +1587,8 @@
       }
     ],
     "seo": {
-      "title": "Events, Branding & Digital Portfolio Cape Town | SHOWSET",
-      "description": "Explore SHOWSET's growing portfolio of event, creative, digital and production projects, with clearly identified creative concept studies."
+      "title": "Events, Branding & Digital Portfolio Cape Town | Showset",
+      "description": "Explore Showset's growing portfolio of event, creative, digital and production projects, with clearly identified creative concept studies."
     }
   },
   "made-to-be-remembered": {
@@ -1671,7 +1671,7 @@
     ],
     "seo": {
       "title": "Elmboog Organiese Boerdery | Brand identity case study",
-      "description": "Brand identity, guidelines, company profile, stationery and presentation design for Elmboog Organiese Boerdery by SHOWSET."
+      "description": "Brand identity, guidelines, company profile, stationery and presentation design for Elmboog Organiese Boerdery by Showset."
     },
     "projectModules": [
       {
@@ -1960,14 +1960,14 @@
       }
     ],
     "seo": {
-      "title": "Contact Our Events & Creative Agency Cape Town | SHOWSET",
-      "description": "Start a conversation with SHOWSET about your next event, brand, website or production. Send us the idea, or contact our team directly."
+      "title": "Contact Our Events & Creative Agency Cape Town | Showset",
+      "description": "Start a conversation with Showset about your next event, brand, website or production. Send us the idea, or contact our team directly."
     }
   },
   "services": {
     "slug": "services",
     "route": "/services/",
-    "title": "Our disciplines | SHOWSET",
+    "title": "Our disciplines | Showset",
     "sections": [
       {
         "id": "services-opening-v3",
@@ -2058,7 +2058,7 @@
       }
     ],
     "seo": {
-      "title": "Our disciplines | SHOWSET",
+      "title": "Our disciplines | Showset",
       "description": "A launch might need an identity. An event might need a digital home. A campaign might need a film, a space or a piece of technology to make it work. We move between all four worlds so the idea stays in one piece."
     }
   },
@@ -2090,7 +2090,7 @@
         "type": "split",
         "headline": "Sport with a bigger purpose.",
         "accent": "",
-        "body": "Amazeballs brought together a padel tournament and an evening of hospitality on 24 October 2026 at Padel 365, Century City. The Amaze-Ball put a R50,000 Golden Point Grand Slam at the centre of a charity event supporting the organisation's mission to give used padel balls a second life.\n\nSHOWSET was responsible for organising the event and bringing its physical and technical requirements together. The venue needed to work as a sporting environment, an evening gathering and a live production space, all on the same night.",
+        "body": "Amazeballs brought together a padel tournament and an evening of hospitality on 24 October 2026 at Padel 365, Century City. The Amaze-Ball put a R50,000 Golden Point Grand Slam at the centre of a charity event supporting the organisation's mission to give used padel balls a second life.\n\nShowset was responsible for organising the event and bringing its physical and technical requirements together. The venue needed to work as a sporting environment, an evening gathering and a live production space, all on the same night.",
         "image": "/media/showset/amaze-ball/amaze-ball-impact-edited-v2.webp",
         "pattern": true,
         "reveal": true,
@@ -2141,8 +2141,8 @@
       }
     ],
     "seo": {
-      "title": "The Amaze-Ball | Charity Padel Event | SHOWSET",
-      "description": "How SHOWSET organised The Amaze-Ball for Amazeballs, bringing venue setup, event production, lighting, sound, screens and live broadcasting together in Century City."
+      "title": "The Amaze-Ball | Charity Padel Event | Showset",
+      "description": "How Showset organised The Amaze-Ball for Amazeballs, bringing venue setup, event production, lighting, sound, screens and live broadcasting together in Century City."
     },
     "projectModules": [
       {
@@ -2155,7 +2155,7 @@
         "id": "amaze-approach",
         "kind": "text",
         "title": "The approach.",
-        "body": "SHOWSET coordinated the event setup and prepared the venue with cocktail tables, seating, a stage, lighting, television displays and sound. The audio setup included microphones for the MC and the requirements of the evening programme.\n\nOur production remit also covered the live broadcast, bringing camera coverage and technical delivery into the same event plan. With sport happening on the courts and conversations happening around them, the practical challenge was making all the moving parts work together as one experience."
+        "body": "Showset coordinated the event setup and prepared the venue with cocktail tables, seating, a stage, lighting, television displays and sound. The audio setup included microphones for the MC and the requirements of the evening programme.\n\nOur production remit also covered the live broadcast, bringing camera coverage and technical delivery into the same event plan. With sport happening on the courts and conversations happening around them, the practical challenge was making all the moving parts work together as one experience."
       },
       {
         "id": "amaze-ball-hero",
@@ -2164,7 +2164,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-hero-edited-v2.webp",
         "alt": "Camera operator filming the MC beside the ball installation at The Amaze-Ball",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-impact",
@@ -2173,7 +2173,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-impact-edited-v2.webp",
         "alt": "Guest beside the padel-ball Golden Point Grand Slam installation",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-padel",
@@ -2182,7 +2182,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-padel-edited-v2.webp",
         "alt": "Two padel players on the blue court",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-court-moment",
@@ -2191,7 +2191,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-court-moment-edited-v2.webp",
         "alt": "Guests and players sharing a moment on the padel court",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-guests",
@@ -2200,7 +2200,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-guests-edited-v2.webp",
         "alt": "Guests gathering around a gold-covered cocktail table",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-interview",
@@ -2209,7 +2209,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-interview-edited-v2.webp",
         "alt": "The MC interviewing a guest beside the branded backdrop",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-broadcast",
@@ -2218,7 +2218,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-broadcast-edited-v2.webp",
         "alt": "Camera operator filming a speaker against the Amazeballs backdrop",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-artist",
@@ -2227,7 +2227,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-artist-edited-v2.webp",
         "alt": "An artist working on a circular portrait during the event",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-artwork-detail",
@@ -2236,7 +2236,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-artwork-detail-edited-v2.webp",
         "alt": "Close detail of the artist drawing on a circular surface",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-hospitality",
@@ -2245,7 +2245,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-hospitality-edited-v2.webp",
         "alt": "Canapés on a serving tray at the event",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-canapes",
@@ -2254,7 +2254,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-canapes-edited-v2.webp",
         "alt": "Bite-size canapés being served beside the court",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-drinks",
@@ -2263,7 +2263,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-drinks-edited-v2.webp",
         "alt": "A bartender preparing drinks for guests",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-table-detail",
@@ -2272,7 +2272,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-table-detail-edited-v2.webp",
         "alt": "Gold table lamp and Bid for a Ball fundraising card at the event",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-ball-detail",
@@ -2281,7 +2281,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-ball-detail-edited-v2.webp",
         "alt": "Close detail of padel balls in the event installation",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-brand-backdrop",
@@ -2290,7 +2290,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-brand-backdrop-edited-v2.webp",
         "alt": "The padel-ball event backdrop and small stage",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-team-detail",
@@ -2299,7 +2299,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-team-detail-edited-v2.webp",
         "alt": "AMAZE-TEAM lettering on a crew member’s shirt",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-venue-setup",
@@ -2308,7 +2308,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-venue-setup-edited-v2.webp",
         "alt": "Crew preparing the venue and furniture before the event",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-screen-setup",
@@ -2317,7 +2317,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-screen-setup-edited-v2.webp",
         "alt": "Crew installing a display beside the padel court",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-production-desk",
@@ -2326,7 +2326,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-production-desk-edited-v2.webp",
         "alt": "The crew preparing monitors and event production equipment",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       },
       {
         "id": "amaze-ball-live-control",
@@ -2335,7 +2335,7 @@
         "body": "",
         "src": "/media/showset/amaze-ball/amaze-ball-live-control-edited-v2.webp",
         "alt": "The live production multiview showing court and presenter feeds",
-        "captions": "SHOWSET event photography · edited"
+        "captions": "Showset event photography · edited"
       }
     ],
     "caseExperience": {
@@ -2345,14 +2345,14 @@
         "Content"
       ],
       "openingTitle": "A grand slam. For a greater cause.",
-      "openingBody": "The Amaze-Ball brought padel, people and purpose together. SHOWSET made the event happen, from organising the evening to its technical production.",
+      "openingBody": "The Amaze-Ball brought padel, people and purpose together. Showset made the event happen, from organising the evening to its technical production.",
       "openingImage": "/media/showset/amaze-ball/amaze-ball-hero-edited-v2.webp",
       "secondTitle": "Where sport met the spotlight.",
       "secondImage": "/media/showset/amaze-ball/amaze-ball-padel-edited-v2.webp",
       "secondBody": "A charity padel tournament, a cocktail evening and a live broadcast, brought together at Padel 365 in Century City.",
       "brief": {
         "heading": "One night. More than a game.",
-        "body": "Amazeballs brought together a padel tournament and an evening of hospitality on 24 October 2026 at Padel 365, Century City. The Amaze-Ball put a R50,000 Golden Point Grand Slam at the centre of a charity event supporting the organisation's mission to give used padel balls a second life.\n\nSHOWSET was responsible for organising the event and bringing its physical and technical requirements together. The venue needed to work as a sporting environment, an evening gathering and a live production space, all on the same night.",
+        "body": "Amazeballs brought together a padel tournament and an evening of hospitality on 24 October 2026 at Padel 365, Century City. The Amaze-Ball put a R50,000 Golden Point Grand Slam at the centre of a charity event supporting the organisation's mission to give used padel balls a second life.\n\nShowset was responsible for organising the event and bringing its physical and technical requirements together. The venue needed to work as a sporting environment, an evening gathering and a live production space, all on the same night.",
         "image": "/media/showset/amaze-ball/amaze-ball-impact-edited-v2.webp",
         "images": [
           "/media/showset/amaze-ball/amaze-ball-impact-edited-v2.webp"
@@ -2370,7 +2370,7 @@
       },
       "approach": {
         "heading": "The work behind the moment.",
-        "body": "SHOWSET coordinated the event setup and prepared the venue with cocktail tables, seating, a stage, lighting, television displays and sound. The audio setup included microphones for the MC and the requirements of the evening programme.\n\nOur production remit also covered the live broadcast, bringing camera coverage and technical delivery into the same event plan. With sport happening on the courts and conversations happening around them, the practical challenge was making all the moving parts work together as one experience.",
+        "body": "Showset coordinated the event setup and prepared the venue with cocktail tables, seating, a stage, lighting, television displays and sound. The audio setup included microphones for the MC and the requirements of the evening programme.\n\nOur production remit also covered the live broadcast, bringing camera coverage and technical delivery into the same event plan. With sport happening on the courts and conversations happening around them, the practical challenge was making all the moving parts work together as one experience.",
         "image": "/media/showset/amaze-ball/amaze-ball-broadcast-edited-v2.webp",
         "images": [
           "/media/showset/amaze-ball/amaze-ball-broadcast-edited-v2.webp"
@@ -2382,121 +2382,121 @@
           "id": "amaze-ball-hero",
           "src": "/media/showset/amaze-ball/amaze-ball-hero-edited-v2.webp",
           "alt": "Camera operator filming the MC beside the ball installation at The Amaze-Ball",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-impact",
           "src": "/media/showset/amaze-ball/amaze-ball-impact-edited-v2.webp",
           "alt": "Guest beside the padel-ball Golden Point Grand Slam installation",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-padel",
           "src": "/media/showset/amaze-ball/amaze-ball-padel-edited-v2.webp",
           "alt": "Two padel players on the blue court",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-court-moment",
           "src": "/media/showset/amaze-ball/amaze-ball-court-moment-edited-v2.webp",
           "alt": "Guests and players sharing a moment on the padel court",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-guests",
           "src": "/media/showset/amaze-ball/amaze-ball-guests-edited-v2.webp",
           "alt": "Guests gathering around a gold-covered cocktail table",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-interview",
           "src": "/media/showset/amaze-ball/amaze-ball-interview-edited-v2.webp",
           "alt": "The MC interviewing a guest beside the branded backdrop",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-broadcast",
           "src": "/media/showset/amaze-ball/amaze-ball-broadcast-edited-v2.webp",
           "alt": "Camera operator filming a speaker against the Amazeballs backdrop",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-artist",
           "src": "/media/showset/amaze-ball/amaze-ball-artist-edited-v2.webp",
           "alt": "An artist working on a circular portrait during the event",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-artwork-detail",
           "src": "/media/showset/amaze-ball/amaze-ball-artwork-detail-edited-v2.webp",
           "alt": "Close detail of the artist drawing on a circular surface",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-hospitality",
           "src": "/media/showset/amaze-ball/amaze-ball-hospitality-edited-v2.webp",
           "alt": "Canapés on a serving tray at the event",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-canapes",
           "src": "/media/showset/amaze-ball/amaze-ball-canapes-edited-v2.webp",
           "alt": "Bite-size canapés being served beside the court",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-drinks",
           "src": "/media/showset/amaze-ball/amaze-ball-drinks-edited-v2.webp",
           "alt": "A bartender preparing drinks for guests",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-table-detail",
           "src": "/media/showset/amaze-ball/amaze-ball-table-detail-edited-v2.webp",
           "alt": "Gold table lamp and Bid for a Ball fundraising card at the event",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-ball-detail",
           "src": "/media/showset/amaze-ball/amaze-ball-ball-detail-edited-v2.webp",
           "alt": "Close detail of padel balls in the event installation",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-brand-backdrop",
           "src": "/media/showset/amaze-ball/amaze-ball-brand-backdrop-edited-v2.webp",
           "alt": "The padel-ball event backdrop and small stage",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-team-detail",
           "src": "/media/showset/amaze-ball/amaze-ball-team-detail-edited-v2.webp",
           "alt": "AMAZE-TEAM lettering on a crew member’s shirt",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-venue-setup",
           "src": "/media/showset/amaze-ball/amaze-ball-venue-setup-edited-v2.webp",
           "alt": "Crew preparing the venue and furniture before the event",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-screen-setup",
           "src": "/media/showset/amaze-ball/amaze-ball-screen-setup-edited-v2.webp",
           "alt": "Crew installing a display beside the padel court",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-production-desk",
           "src": "/media/showset/amaze-ball/amaze-ball-production-desk-edited-v2.webp",
           "alt": "The crew preparing monitors and event production equipment",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         },
         {
           "id": "amaze-ball-live-control",
           "src": "/media/showset/amaze-ball/amaze-ball-live-control-edited-v2.webp",
           "alt": "The live production multiview showing court and presenter feeds",
-          "credit": "SHOWSET event photography · edited"
+          "credit": "Showset event photography · edited"
         }
       ],
       "partners": [
@@ -2505,7 +2505,7 @@
           "role": "Charity initiative and event partner"
         },
         {
-          "name": "SHOWSET",
+          "name": "Showset",
           "role": "Event organisation and technical production"
         }
       ]
@@ -2540,7 +2540,7 @@
         "type": "split",
         "headline": "A home for the athlete community.",
         "accent": "",
-        "body": "Build a recognisable home for the Freestyle Legends athlete community. ProVault needed an identity and a platform that could bring profiles, sporting achievements and everyday community activity into one connected experience.\n\nSHOWSET created the project from brand identity and UX/UI to platform development and content, giving the product a consistent voice and visual language.",
+        "body": "Build a recognisable home for the Freestyle Legends athlete community. ProVault needed an identity and a platform that could bring profiles, sporting achievements and everyday community activity into one connected experience.\n\nShowset created the project from brand identity and UX/UI to platform development and content, giving the product a consistent voice and visual language.",
         "image": "/media/provault/17-over-shoulder-platform.webp",
         "pattern": true,
         "reveal": true,
@@ -2558,7 +2558,7 @@
         "type": "visual",
         "headline": "One identity. A connected platform.",
         "accent": "",
-        "body": "From the ProVault identity to the way athletes discover, share and connect, SHOWSET created the complete project. Brand, UX/UI, development and content work together as one experience.",
+        "body": "From the ProVault identity to the way athletes discover, share and connect, Showset created the complete project. Brand, UX/UI, development and content work together as one experience.",
         "image": "/media/provault/13-phone-coastal-cafe.webp",
         "pattern": false,
         "reveal": true,
@@ -2591,8 +2591,8 @@
       }
     ],
     "seo": {
-      "title": "ProVault | Brand Identity & Digital Platform | SHOWSET",
-      "description": "SHOWSET created ProVault for Freestyle Legends, bringing brand identity, UX/UI, platform development and content into one connected athlete community."
+      "title": "ProVault | Brand Identity & Digital Platform | Showset",
+      "description": "Showset created ProVault for Freestyle Legends, bringing brand identity, UX/UI, platform development and content into one connected athlete community."
     },
     "projectModules": [
       {
@@ -2636,10 +2636,10 @@
       "openingImage": "/media/provault/16-platform-creative-workspace.webp",
       "secondTitle": "One identity. A connected platform.",
       "secondImage": "/media/provault/13-phone-coastal-cafe.webp",
-      "secondBody": "From the ProVault identity to the way athletes discover, share and connect, SHOWSET created the complete project. Brand, UX/UI, development and content work together as one experience.",
+      "secondBody": "From the ProVault identity to the way athletes discover, share and connect, Showset created the complete project. Brand, UX/UI, development and content work together as one experience.",
       "brief": {
         "heading": "A home for the athlete community.",
-        "body": "Build a recognisable home for the Freestyle Legends athlete community. ProVault needed an identity and a platform that could bring profiles, sporting achievements and everyday community activity into one connected experience.\n\nSHOWSET created the project from brand identity and UX/UI to platform development and content, giving the product a consistent voice and visual language.",
+        "body": "Build a recognisable home for the Freestyle Legends athlete community. ProVault needed an identity and a platform that could bring profiles, sporting achievements and everyday community activity into one connected experience.\n\nShowset created the project from brand identity and UX/UI to platform development and content, giving the product a consistent voice and visual language.",
         "image": "/media/provault/17-over-shoulder-platform.webp",
         "imageAlt": "Over-the-shoulder view of the ProVault achievements platform",
         "images": [

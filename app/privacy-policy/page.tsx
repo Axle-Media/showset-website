@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/concept-12/metadata";
 import LegalPageShell from "@/components/LegalPageShell";
 import CookiePreferencesButton from "@/components/CookiePreferencesButton";
 
-export const metadata: Metadata = pageMetadata("Privacy Policy | SHOWSET", "How SHOWSET collects, uses, protects and manages personal information, including your rights under South Africa's POPIA.", "/privacy-policy/");
+export const metadata: Metadata = pageMetadata("Privacy Policy | Showset", "How Showset collects, uses, protects and manages personal information, including your rights under South Africa's POPIA.", "/privacy-policy/");
 
 export default function PrivacyPolicyPage() {
   return (
@@ -16,8 +16,8 @@ export default function PrivacyPolicyPage() {
     >
       <section className="legal-section" id="who-we-are">
         <h2>Who we are</h2>
-        <p>SHOWSET (&ldquo;we&rdquo;, &ldquo;us&rdquo; or &ldquo;our&rdquo;) is an events and creative agency operating in South Africa. This Privacy Policy applies when you visit our website, <a href="https://showset.co.za">showset.co.za</a>, contact us, or enquire about our events, creative, digital, marketing or production services.</p>
-        <p>For the purposes of South Africa&rsquo;s Protection of Personal Information Act, 2013 (&ldquo;POPIA&rdquo;), SHOWSET is the responsible party for the personal information we process for our own business purposes. Where we process information on behalf of a client, that client may be the responsible party.</p>
+        <p>Showset (&ldquo;we&rdquo;, &ldquo;us&rdquo; or &ldquo;our&rdquo;) is an events and creative agency operating in South Africa. This Privacy Policy applies when you visit our website, <a href="https://showset.co.za">showset.co.za</a>, contact us, or enquire about our events, creative, digital, marketing or production services.</p>
+        <p>For the purposes of South Africa&rsquo;s Protection of Personal Information Act, 2013 (&ldquo;POPIA&rdquo;), Showset is the responsible party for the personal information we process for our own business purposes. Where we process information on behalf of a client, that client may be the responsible party.</p>
       </section>
 
       <section className="legal-section" id="information-we-collect">
@@ -63,6 +63,7 @@ export default function PrivacyPolicyPage() {
         <h2>Cookies and analytics</h2>
         <p>Our website or its service providers may use cookies and similar technologies to support essential functionality, security, preferences and, where enabled, website analytics or marketing measurement. Not all categories necessarily operate on every visit.</p>
         <p>Optional Google Analytics measurement is enabled only if you accept analytics cookies. You can decline or change your choice at any time. Your preference is saved on this device for up to 180 days. The integration measures page visits, general interactions, campaign attribution and successful enquiries. We do not intentionally send contact form contents, email addresses or telephone numbers to Google Analytics. We do not use this integration for personalised advertising. You may also block or delete cookies in your browser. See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses information from sites that use its services</a>.</p>
+        <p>Optional Meta Pixel marketing measurement is enabled only with separate marketing consent. Meta may receive page URLs, browser and device information, IP addresses and cookie or advertising identifiers to measure advertising effectiveness, including page visits, contact link clicks, form starts and successfully accepted enquiries. We do not intentionally send contact form contents or enable automatic advanced matching in this integration. You can withdraw marketing consent at any time using the cookie preferences below. See <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer">Meta’s Privacy Policy</a>.</p>
         <p><CookiePreferencesButton /></p>
       </section>
 
@@ -94,7 +95,7 @@ export default function PrivacyPolicyPage() {
 
       <section className="legal-section" id="international">
         <h2>International transfers</h2>
-        <p>SHOWSET operates in South Africa, while certain technology and service providers may process or store information elsewhere. Where personal information is transferred across borders, we assess and apply protections required under POPIA and any other applicable data protection law.</p>
+        <p>Showset operates in South Africa, while certain technology and service providers may process or store information elsewhere. Where personal information is transferred across borders, we assess and apply protections required under POPIA and any other applicable data protection law.</p>
       </section>
 
       <section className="legal-section" id="children">
@@ -109,7 +110,7 @@ export default function PrivacyPolicyPage() {
 
       <section className="legal-section" id="contact">
         <h2>Contact and complaints</h2>
-        <p>For privacy questions, requests or complaints, contact SHOWSET in Cape Town, South Africa, at <a href="mailto:hello@showset.co.za">hello@showset.co.za</a> or <a href="tel:+27682805777">+27 68 280 5777</a>.</p>
+        <p>For privacy questions, requests or complaints, contact Showset in Cape Town, South Africa, at <a href="mailto:hello@showset.co.za">hello@showset.co.za</a> or <a href="tel:+27682805777">+27 68 280 5777</a>.</p>
         <p>If you believe your personal information has been processed unlawfully, you may also contact the <a href="https://inforegulator.org.za/complaints/" target="_blank" rel="noopener noreferrer">Information Regulator of South Africa</a>. Its POPIA complaints email is <a href="mailto:POPIAComplaints@inforegulator.org.za">POPIAComplaints@inforegulator.org.za</a>.</p>
         <p>For terms governing use of this website, see our <a href="/terms-and-conditions/">Terms &amp; Conditions</a>.</p>
       </section>
