@@ -255,10 +255,10 @@ export function templateBindings(page: PageData): Binding[] {
     });
     if (caseStory.openingImage)
       caseImage("case-opening-photo", "Opening photograph",
-        ".case-opening-first > img", {caseField:"openingImage"});
+        ".case-opening-first img", {caseField:"openingImage"});
     if (caseStory.secondImage)
       caseImage("case-second-photo", "Second opening photograph",
-        ".case-opening-second > img", {caseField:"secondImage"});
+        ".case-opening-second img", {caseField:"secondImage"});
     (["brief", "intention", "approach"] as const).forEach((key, i) => {
       if (!primaryChapterImage(caseStory[key])) return;
       caseImage("case-chapter-" + key + "-photo",
