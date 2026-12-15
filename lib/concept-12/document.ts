@@ -1,4 +1,7 @@
 import "server-only";
+import {composeCustom} from "../studio2/compose";
+import {applyTemplateExtensions} from "../studio2/template-extensions";
+import {applyTemplateOverrides} from "../studio2/bindings";
 import { parseHTML } from "linkedom";
 import { replaceUpRightArrows } from "./up-right-arrows";
 import type { Globals, PageData } from "@/lib/types";
@@ -12,6 +15,7 @@ import { populateCategory, populateCaseStudy, selectCurrentView, normalizePublic
 export function conceptDocument(page: PageData, g: Globals): string {
   const { document } = parseHTML("<!doctype html><html><body><div id=ssr-host></div></body></html>");
   const host = document.getElementById("ssr-host")!;
+  if(page.builder?.mode==="custom"){composeCustom(host as unknown as HTMLElement,page,g,{...defaultPages,[page.slug]:page});return host.innerHTML;}
   host.innerHTML = markup;
   const key = keyForRoute(page.route);
   if (key in services) populateCategory(host, key, services);
@@ -33,6 +37,13 @@ export function conceptDocument(page: PageData, g: Globals): string {
     if (paths[key]) anchor.setAttribute("href", paths[key]);
   });
   normalizePublicLinks(host, paths);
+  // Include approved Studio chapters and reversible editorial replacements in
+  // static HTML. An owner-approved release must render identically before
+  // JavaScript hydration and in the live site, not only inside Studio preview.
+  if(page.builder?.mode === "template"){
+    applyTemplateExtensions(host as unknown as HTMLElement,page);
+    applyTemplateOverrides(host as unknown as HTMLElement,page);
+  }
   // No-JS visitors get the same second-scene content without inert scroll controls.
   const second=host.querySelector("#hero-second");
   if(second){

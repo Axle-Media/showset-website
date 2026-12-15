@@ -3,6 +3,7 @@ import { siteOrigin, siteDescription, jsonLd, organisation, serviceCatalog, serv
 import globals from "@/content/globals.json";
 import ShowsetAnalytics from "@/components/ShowsetAnalytics";
 import "./fonts.css";
+import "./builder-components.css";
 import "./concept-12.css";
 import "./concept-12-refinements.css";
 import "./case-study.css";
@@ -26,6 +27,7 @@ import "./button-interactions.css";
 import "./navigation-menu.css";
 import "./mobile-alignment-qc.css";
 import "./directors-feedback.css";
+import "./studio-authored-overrides.css";
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
   icons: { icon: [{ url: "/favicon.ico", type: "image/x-icon" }, { url: "/brand/approved-icon.png", type: "image/png" }] },
