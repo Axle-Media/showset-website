@@ -2,7 +2,9 @@ import type { PageData } from "@/lib/types";
 export const siteOrigin = "https://showset.co.za";
 export const organisation = siteOrigin + "/#organisation";
 export const serviceCatalog = siteOrigin + "/#services";
-export const siteDescription = "Showset is a Cape Town events and creative agency bringing event management, branding, digital marketing and production together.";
+export const siteDescription = "Showset is a Cape Town-based events and creative agency offering event management, branding, digital marketing and production across South Africa and internationally.";
+// Our service reach is distinct from our physical base. Do not imply overseas offices.
+export const serviceAreas = [{"@type":"City",name:"Cape Town"},{"@type":"Country",name:"South Africa"},"Worldwide"];
 export function canonicalURL(route: string) {
   return siteOrigin + (route === "/services/" ? "/" : route);
 }
@@ -53,8 +55,8 @@ export function conceptSchema(page: PageData) {
     items.push({"@type":"ListItem",position:items.length+1,name:page.title,item:url});
     graph.push({"@type":"BreadcrumbList","@id":url+"#breadcrumbs",itemListElement:items});
   }
-  if(url===siteOrigin+"/") graph.push({"@type":"OfferCatalog","@id":serviceCatalog,name:"Showset services",itemListElement:Object.entries(services).map(([route,name],index)=>({"@type":"Offer",position:index+1,itemOffered:{"@type":"Service","@id":siteOrigin+route+"#service",name,url:siteOrigin+route,provider:{"@id":organisation}}}))});
-  if(services[page.route]) graph.push({"@type":"Service","@id":url+"#service",name:services[page.route],serviceType:services[page.route],description:meta.description,url,provider:{"@id":organisation},mainEntityOfPage:{"@id":url+"#webpage"},areaServed:[{"@type":"City",name:"Cape Town"},{"@type":"Country",name:"South Africa"}]});
+  if(url===siteOrigin+"/") graph.push({"@type":"OfferCatalog","@id":serviceCatalog,name:"Showset services",itemListElement:Object.entries(services).map(([route,name],index)=>({"@type":"Offer",position:index+1,itemOffered:{"@type":"Service","@id":siteOrigin+route+"#service",name,url:siteOrigin+route,areaServed:serviceAreas,provider:{"@id":organisation}}}))});
+  if(services[page.route]) graph.push({"@type":"Service","@id":url+"#service",name:services[page.route],serviceType:services[page.route],description:meta.description,url,provider:{"@id":organisation},mainEntityOfPage:{"@id":url+"#webpage"},areaServed:serviceAreas});
   if(page.route.startsWith("/work/")) graph.push({"@type":"CreativeWork","@id":url+"#project",name:page.title,description:meta.description,url,image:meta.openGraph.images[0].url,creator:{"@id":organisation},...(page.caseExperience?.demo?{genre:"Creative concept study"}:{}),mainEntityOfPage:{"@id":url+"#webpage"}});
   return {"@context":"https://schema.org","@graph":graph};
 }
