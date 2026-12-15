@@ -23,12 +23,12 @@ const base=process.env.SHOWSET_BASE_URL||'http://127.0.0.1:3000';
   // Old analytics-only permission must never silently activate Meta.
   await page.evaluate(()=>{localStorage.setItem('showset.analytics-consent.v1',JSON.stringify({choice:'granted',expires:Date.now()+60000}));localStorage.removeItem('showset.marketing-consent.v1')});
   await page.reload();await ready();await panel.waitFor();
-  assert.equal(await panel.getByRole('checkbox',{name:'Analytics (Google Analytics)'}).isChecked(),true);
-  assert.equal(await panel.getByRole('checkbox',{name:'Marketing (Meta Pixel)'}).isChecked(),false);
+  assert.equal(await panel.getByRole('checkbox').count(),0);
+  assert.equal(await panel.getByRole('button').count(),2);
   assert.equal(metaRequests,0);
-  await panel.getByRole('checkbox',{name:'Analytics (Google Analytics)'}).uncheck();
-  await panel.getByRole('checkbox',{name:'Marketing (Meta Pixel)'}).check();
-  await panel.getByRole('button',{name:'Save preferences'}).click();
+  assert.equal(await page.evaluate(()=>typeof window.fbq),'undefined');
+  await panel.getByRole('button',{name:'Accept',exact:true}).click();
+  assert.deepEqual(await page.evaluate(()=>['showset.analytics-consent.v1','showset.marketing-consent.v1'].map(key=>JSON.parse(localStorage.getItem(key)).choice)),['granted','granted']);
   await page.waitForFunction(()=>window.fbq?.queue?.some(x=>x[0]==='trackSingle'));
   assert.equal((await pageViews()).length,1);
   assert.equal((await commands()).filter(x=>x[0]==='init').length,1);
@@ -47,6 +47,16 @@ const base=process.env.SHOWSET_BASE_URL||'http://127.0.0.1:3000';
   await page.evaluate(()=>{history.pushState({},'','/contact/');document.dispatchEvent(new CustomEvent('showset:route-ready'))});
   assert.equal((await pageViews()).length,2);
   await page.reload();await ready();assert.equal(await page.evaluate(()=>typeof window.fbq),'undefined');
+  assert.deepEqual(await page.evaluate(()=>['showset.analytics-consent.v1','showset.marketing-consent.v1'].map(key=>JSON.parse(localStorage.getItem(key)).choice)),['denied','denied']);
+  for(const width of [320,375,390,430,1440]){
+   await page.setViewportSize({width,height:844});await open();await panel.waitFor();
+   const layout=await panel.evaluate(el=>{const h=el.querySelector('h2'),p=el.querySelector('p'),a=p.querySelector('a'),range=document.createRange();range.selectNodeContents(a);return {heading:getComputedStyle(h).textAlign,copy:getComputedStyle(p).textAlign,linkLines:range.getClientRects().length,linkDisplay:getComputedStyle(a).display,overflow:el.scrollWidth>el.clientWidth+1}});
+   assert(width<=600?layout.heading==='center':['left','start'].includes(layout.heading));
+   assert(width<=600?layout.copy==='center':['left','start'].includes(layout.copy));
+   assert.equal(layout.linkLines,1);assert.equal(layout.overflow,false);
+   if(width<=600)assert.equal(layout.linkDisplay,'block');
+   await panel.getByRole('button',{name:'Decline',exact:true}).click();
+  }
   await context.close();
   console.log('PASS Meta Pixel consent isolation, legacy choice, one initialization, route PageView deduplication and withdrawal');
  }finally{await browser.close()}
