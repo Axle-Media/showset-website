@@ -646,7 +646,9 @@ export function bindConcept(
   // Use approved artwork by default; Studio can still supply a replacement logo.
   host.querySelectorAll(".brand").forEach((e) => {
     const logo = g.brand.logo || "/brand/approved-wordmark.png";
-    e.innerHTML = `<img class="approved-wordmark" src="${escape(safeHref(logo))}" alt="${escape(g.brand.wordmark)} — ${escape(g.brand.tagline)}" width="962" height="250">`;
+    const footerLogo = !!e.closest("footer");
+    e.setAttribute("aria-label", "Showset home");
+    e.innerHTML = `<img class="approved-wordmark" src="${escape(safeHref(logo))}" alt="Showset, events and creative agency" width="962" height="250" decoding="async" loading="${footerLogo ? "lazy" : "eager"}"${footerLogo ? ' fetchpriority="low"' : ""}>`;
   });
   if (g.theme.patternOpacity !== defaultGlobals.theme.patternOpacity)
     host.style.setProperty("--refine-pattern-opacity", String(g.theme.patternOpacity));
@@ -705,6 +707,13 @@ export function bindConcept(
       `[data-footer-social="${name}"]`,
     );
     if (!link) return;
+    const label = { facebook: "Facebook", instagram: "Instagram", linkedin: "LinkedIn" }[name];
+    link.setAttribute("aria-label", "Showset on " + label);
+    link.querySelector(".footer-social-label")?.remove();
+    const text = link.ownerDocument.createElement("span");
+    text.className = "footer-social-label";
+    text.textContent = "Showset on " + label;
+    link.append(text);
     const url = safeHref(socials[name]?.trim());
     if (url !== "#" && url.startsWith("https://")) {
       link.href = url;

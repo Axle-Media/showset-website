@@ -26,6 +26,8 @@ async function security(){
  check('enforced document CSP restrictions',["object-src 'none'","base-uri 'self'","frame-ancestors 'self'","form-action 'self' mailto:"].every(v=>enforced.includes(v)),enforced);
  const compressed=await hostRequest('/','showset.co.za',{'Accept-Encoding':'gzip'});
  check('HTML compression available',compressed.status===200&&compressed.headers['content-encoding']==='gzip',compressed.headers['content-encoding']||null);
+ const negotiated=await hostRequest('/','showset.co.za',{'Accept-Encoding':'br, gzip'});
+ check('Compressed HTML negotiates supported encoding',negotiated.status===200&&['br','gzip'].includes(negotiated.headers['content-encoding']),negotiated.headers['content-encoding']||null);
  for(const path of ['/favicon.ico','/brand/approved-icon.png']){
   const icon=await fetch(base+path);
   check('approved icon available '+path,icon.status===200&&/^image\//.test(icon.headers.get('content-type')||''));
@@ -103,6 +105,14 @@ async function browse(profile){
     await page.waitForTimeout(250);
     const favicon=await page.locator('head link[rel="icon"]').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
     assert(favicon.some(href=>href?.split('?')[0]==='/favicon.ico'),'Explicit favicon metadata missing');
+    assert.equal(await page.locator('head link[rel="alternate"][href="/llms.txt"][type="text/plain"]').count(),1,'AI overview discovery link');
+    if(!route.endsWith('-policy/')&&!route.endsWith('-conditions/')){
+     const logos=await page.locator('a.brand img.approved-wordmark').evaluateAll(images=>images.map(i=>({footer:!!i.closest('footer'),loading:i.getAttribute('loading'),priority:i.getAttribute('fetchpriority'),alt:i.getAttribute('alt')})));
+     assert(logos.some(i=>i.footer)&&logos.some(i=>!i.footer),'Expected header and footer logos');
+     assert(logos.every(i=>i.footer?i.loading==='lazy'&&i.priority==='low':i.loading==='eager'),'Logo loading attributes must survive hydration');
+     const social=await page.locator('a[data-footer-social][href]').evaluateAll(links=>links.map(a=>({text:a.textContent.trim(),label:a.getAttribute('aria-label')})));
+     assert.equal(social.length,3);assert(social.every(a=>/^Showset on (Facebook|Instagram|LinkedIn)$/.test(a.label)&&a.text.includes(a.label)),'Descriptive social links must survive hydration');
+    }
     const metrics=await page.evaluate(()=>{
      const nav=performance.getEntriesByType('navigation')[0];
      const resources=performance.getEntriesByType('resource');
