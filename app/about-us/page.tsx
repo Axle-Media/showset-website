@@ -16,7 +16,7 @@ type Founder = { name: string; role: string; copy: string; portrait?: string; gi
 const founders: Founder[] = [
   { name: "Sammy Gorman", role: "Events & experiences", copy: "The organiser. Making the big picture happen without losing sight of the little things." },
   { name: "Wayne van Schalkwyk", role: "Live & production", copy: "The problem solver. Keeping the show moving, even when the unexpected happens." },
-  { name: "James Geldenhuys", role: "Creative & digital", copy: "The ideas person. Turning a good brief into something people actually remember." },
+  { name: "James Geldenhuys", role: "Creative & digital", copy: "The ideas person. Turning a good brief into something people actually remember.", gif: "https://media1.tenor.com/m/Ns-juEQlpkwAAAAd/calculating-alan.gif" },
 ];
 const serviceDescriptions: Record<string, string> = {
   "/events-experiences/": "Conferences, launches and celebrations.",
@@ -39,7 +39,7 @@ function FounderCard({ person, index }: { person: Founder; index: number }) {
           <span className="about-image-placeholder"><svg viewBox="0 0 48 48" width="48" height="48" fill="none" aria-hidden="true"><circle cx="24" cy="16" r="8" stroke="currentColor" strokeWidth="1.5"/><path d="M9 40c0-8 6-13 15-13s15 5 15 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg><span>Founder portrait {index + 1}</span></span>}
       </span>
       <span className="about-portrait-motion" aria-hidden="true">
-        {person.gif ? <img src={person.gif} alt="" width={600} height={720} /> :
+        {person.gif ? <img src={person.gif} alt="" width={600} height={720} loading="lazy" referrerPolicy="no-referrer" /> :
           <span className="about-gif-placeholder"><span className="about-play">▶</span></span>}
       </span>
     </label>
@@ -138,6 +138,7 @@ const styles = `
 .about-preview .about-portrait:focus-within{outline:2px solid var(--teal);outline-offset:-4px}
 .about-preview .about-portrait-front,.about-preview .about-portrait-motion{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .25s}
 .about-preview .about-portrait img{width:100%;height:100%;object-fit:cover}
+.about-preview .about-portrait-motion img{object-fit:contain;background:var(--deep)}
 .about-preview .about-image-placeholder,.about-preview .about-gif-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;text-align:center;padding:18px;font-size:14px}
 .about-preview .about-image-placeholder svg{width:48px;height:48px;opacity:.65}
 .about-preview .about-portrait-motion{opacity:0;background:radial-gradient(ellipse at 50% 40%,#176b72,var(--navy));pointer-events:none}
