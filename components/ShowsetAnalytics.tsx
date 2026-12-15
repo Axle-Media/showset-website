@@ -27,8 +27,6 @@ function clearAnalyticsCookies(){
 const notify=(category:"analytics"|"marketing",choice:Choice)=>document.dispatchEvent(new CustomEvent("showset:"+category+"-consent",{detail:{granted:choice==="granted"}}));
 export default function ShowsetAnalytics(){
  const [visible,setVisible]=useState(false);
- const [analytics,setAnalytics]=useState(false);
- const [marketing,setMarketing]=useState(false);
  const panel=useRef<HTMLElement>(null);
  const returnFocus=useRef<HTMLElement|null>(null);
  useEffect(()=>{
@@ -36,7 +34,6 @@ export default function ShowsetAnalytics(){
   const dispose=mountAnalytics(),disposePixel=mountMetaPixel();
   const syncChoices=()=>{
    const a=readChoice(key),m=readChoice(marketingKey);
-   setAnalytics(a==="granted");setMarketing(m==="granted");
    notify("analytics",a||"denied");notify("marketing",m||"denied");
    if(a!=="granted")clearAnalyticsCookies();
    setVisible(!a||!m);
@@ -52,29 +49,24 @@ export default function ShowsetAnalytics(){
   window.addEventListener("storage",sync);
   return ()=>{dispose();disposePixel();document.removeEventListener("showset:open-cookie-preferences",open);window.removeEventListener("storage",sync)};
  },[]);
- function choose(a:Choice,m:Choice){
+ function choose(choice:Choice){
   try{
    const expires=Date.now()+duration;
-   localStorage.setItem(key,JSON.stringify({choice:a,expires}));
-   localStorage.setItem(marketingKey,JSON.stringify({choice:m,expires}));
+   localStorage.setItem(key,JSON.stringify({choice,expires}));
+   localStorage.setItem(marketingKey,JSON.stringify({choice,expires}));
   }catch{/* session choice still applies */}
-  notify("analytics",a);notify("marketing",m);
-  if(a==="denied")clearAnalyticsCookies();
-  setAnalytics(a==="granted");setMarketing(m==="granted");setVisible(false);
+  notify("analytics",choice);notify("marketing",choice);
+  if(choice==="denied")clearAnalyticsCookies();
+  setVisible(false);
   returnFocus.current?.focus({preventScroll:true});returnFocus.current=null;
  }
  if(!visible)return null;
  return <aside ref={panel} className={styles.panel} role="region" aria-labelledby="showset-cookie-heading" aria-describedby="showset-cookie-description">
   <h2 id="showset-cookie-heading" className={styles.heading}>Your privacy<span>.</span></h2>
-  <p id="showset-cookie-description" className={styles.copy}>We use optional analytics cookies to improve our website and marketing cookies to measure advertising. Accept both, decline both, or save your own choices. <a href="/privacy-policy/#cookies">Privacy policy</a>.</p>
-  <div className={styles.choices}>
-   <label><input type="checkbox" checked={analytics} onChange={e=>setAnalytics(e.target.checked)}/> Analytics (Google Analytics)</label>
-   <label><input type="checkbox" checked={marketing} onChange={e=>setMarketing(e.target.checked)}/> Marketing (Meta Pixel)</label>
-  </div>
+  <p id="showset-cookie-description" className={styles.copy}>We use optional analytics cookies (Google Analytics) to improve our website and marketing cookies (Meta Pixel) to measure advertising. Accept enables both; Decline disables both. <a href="/privacy-policy/#cookies">Privacy policy.</a></p>
   <div className={styles.actions}>
-   <button type="button" onClick={()=>choose("denied","denied")}>Decline</button>
-   <button type="button" onClick={()=>choose("granted","granted")}>Accept</button>
-   <button type="button" className={styles.save} onClick={()=>choose(analytics?"granted":"denied",marketing?"granted":"denied")}>Save preferences</button>
+   <button type="button" onClick={()=>choose("denied")}>Decline</button>
+   <button type="button" onClick={()=>choose("granted")}>Accept</button>
   </div>
  </aside>;
 }
