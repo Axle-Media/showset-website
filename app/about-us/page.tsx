@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 
 type Founder = { name: string; role: string; copy: string; portrait?: string; gif?: string };
 const founders: Founder[] = [
-  { name: "[Founder name]", role: "Events & experiences", copy: "The organiser. Making the big picture happen without losing sight of the little things." },
-  { name: "[Founder name]", role: "Live & production", copy: "The problem solver. Keeping the show moving, even when the unexpected happens." },
-  { name: "[Founder name]", role: "Creative & digital", copy: "The ideas person. Turning a good brief into something people actually remember." },
+  { name: "Sammy Gorman", role: "Events & experiences", copy: "The organiser. Making the big picture happen without losing sight of the little things." },
+  { name: "Wayne van Schalkwyk", role: "Live & production", copy: "The problem solver. Keeping the show moving, even when the unexpected happens." },
+  { name: "James Geldenhuys", role: "Creative & digital", copy: "The ideas person. Turning a good brief into something people actually remember." },
 ];
 const services = [
   { title: "Events", body: "Conferences, launches, celebrations and experiences.", href: "/events-experiences/" },
@@ -27,7 +27,7 @@ const services = [
 function FounderCard({ person, index }: { person: Founder; index: number }) {
   return <article className="about-founder">
     <label className="about-portrait">
-      <input className="about-motion-toggle" type="checkbox" aria-label={`Toggle personality preview for founder ${index + 1}`} />
+      <input className="about-motion-toggle" type="checkbox" aria-label={`Toggle personality preview for ${person.name}`} />
       <span className="about-portrait-front">
         {person.portrait ? <img src={person.portrait} alt={person.name} width={600} height={720} /> :
           <span className="about-image-placeholder"><svg viewBox="0 0 48 48" width="48" height="48" fill="none" aria-hidden="true"><circle cx="24" cy="16" r="8" stroke="currentColor" strokeWidth="1.5"/><path d="M9 40c0-8 6-13 15-13s15 5 15 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg><span>Founder portrait {index + 1}</span></span>}
@@ -36,7 +36,6 @@ function FounderCard({ person, index }: { person: Founder; index: number }) {
         {person.gif ? <img src={person.gif} alt="" width={600} height={720} /> :
           <span className="about-gif-placeholder"><span className="about-play">▶</span><strong>Personality in motion.</strong><small>GIF preview placeholder</small></span>}
       </span>
-      <span className="about-portrait-hint"><span aria-hidden="true">↗</span> <span className="about-hint-desktop">Hover to meet me</span><span className="about-hint-touch">Tap to meet me</span></span>
     </label>
     <div className="about-founder-body"><span className="about-role">{person.role}</span><h3>{person.name}</h3><p>{person.copy}</p></div>
   </article>;
@@ -138,13 +137,9 @@ const styles = `
 .about-preview .about-portrait-motion{opacity:0;background:radial-gradient(ellipse at 50% 40%,#176b72,var(--navy));pointer-events:none}
 .about-preview .about-portrait-motion strong{color:var(--ice);font-family:var(--display);font-size:var(--showset-card-size);letter-spacing:var(--v12-head-tracking)}
 .about-preview .about-play{border:1px solid var(--teal);width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:var(--teal);font-size:19px}
-.about-preview .about-portrait-hint{position:absolute;bottom:14px;left:14px;background:var(--deep);color:var(--ice);border:1px solid var(--line);border-radius:100px;padding:7px 12px;font-size:14px;display:flex;gap:8px;align-items:center}
-.about-preview .about-portrait-hint>span:first-child{color:var(--teal)}
-.about-preview .about-hint-touch{display:none}
 .about-preview .about-motion-toggle:checked~.about-portrait-motion{opacity:1}
 .about-preview .about-motion-toggle:checked~.about-portrait-front{opacity:0}
 @media(hover:hover) and (pointer:fine){.about-preview .about-portrait:hover .about-portrait-motion{opacity:1}.about-preview .about-portrait:hover .about-portrait-front{opacity:0}}
-@media(hover:none),(pointer:coarse){.about-preview .about-hint-touch{display:inline}.about-preview .about-hint-desktop{display:none}}
 .about-preview .about-founder-body{padding:var(--about-card-padding)}
 .about-preview .about-role{display:block;font-size:14px;font-weight:650;color:var(--teal);margin-bottom:12px}
 .about-preview .about-team-note{margin-top:var(--about-heading-gap)!important;max-width:850px}
