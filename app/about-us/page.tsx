@@ -4,6 +4,7 @@ import { conceptDocument } from "@/lib/concept-12/document";
 import { defaultPages, defaultGlobals } from "@/lib/data";
 import LegalMobileMenu from "@/components/LegalMobileMenu";
 import AboutFeaturedCarousel from "@/components/AboutFeaturedCarousel";
+import AboutScrollMotion from "@/components/AboutScrollMotion";
 
 export const metadata: Metadata = {
   title: "About us | Showset",
@@ -64,6 +65,7 @@ export default function AboutUsPage() {
     <a className="skip-link" href="#main">Skip to content</a>
     <div dangerouslySetInnerHTML={{ __html: header + mobile }} />
     <LegalMobileMenu />
+    <AboutScrollMotion enabled={defaultGlobals.motion.enabled} />
     <main id="main" className="about-main">
       <section className="about-hero">
         <div className="about-inner">
@@ -193,4 +195,38 @@ const styles = `
 }
 @media(max-width:360px){.about-preview .about-proof-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.about-preview *{scroll-behavior:auto!important}.about-preview .about-portrait-motion,.about-preview .about-portrait-front{transition:none}.about-preview .about-portrait-motion img{display:none}}
+
+/* One-time editorial card entrances, using the site's soft-rise distance
+   and easing. Text on patterned backgrounds remains immediately readable. */
+@media(prefers-reduced-motion:no-preference){
+  .about-preview :is(.about-founder,.about-service)[data-about-reveal="pending"]{
+    opacity:0;transform:translate3d(0,22px,0);
+  }
+  .about-preview :is(.about-founder,.about-service)[data-about-reveal="entered"]{
+    animation:about-card-rise .85s cubic-bezier(.2,.75,.2,1) backwards;
+    animation-delay:var(--about-rise-delay,0ms);
+  }
+  .about-preview :is(.about-founder,.about-service):focus-within{
+    opacity:1;transform:none;animation:none!important;
+  }
+  .about-preview .about-values>div[data-about-reveal="pending"]::before{
+    clip-path:inset(0 100% 0 0);
+  }
+  .about-preview .about-values>div[data-about-reveal="entered"]::before{
+    animation:about-rule-reveal .85s var(--easing) backwards;
+    animation-delay:var(--about-rise-delay,0ms);
+  }
+  @media(min-width:951px){
+    .about-preview :is(.about-founder,.about-service,.about-values>div):nth-child(2){--about-rise-delay:85ms}
+    .about-preview :is(.about-founder,.about-service,.about-values>div):nth-child(3){--about-rise-delay:170ms}
+    .about-preview :is(.about-founder,.about-service,.about-values>div):nth-child(4){--about-rise-delay:255ms}
+  }
+  @media(max-width:600px){
+    .about-preview .about-values>div[data-about-reveal="pending"]::before{clip-path:inset(0 50% 0 50%)}
+    .about-preview .about-values>div[data-about-reveal="entered"]::before{animation-name:about-rule-reveal-centred}
+  }
+}
+@keyframes about-card-rise{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:none}}
+@keyframes about-rule-reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes about-rule-reveal-centred{from{clip-path:inset(0 50% 0 50%)}to{clip-path:inset(0 0 0 0)}}
 `;
