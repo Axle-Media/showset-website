@@ -1,0 +1,42 @@
+name: Studio 2.0 isolated merge rehearsal
+on:
+  push:
+    branches: [integration/studio2-reconcile-20261215]
+    paths: ['.github/workflows/studio2-merge-rehearsal.yml']
+permissions:
+  contents: read
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Rehearse pinned merge without publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          PUBLIC=67a5ceacc5b9ae56ed435078b7b9958e91f1891f
+          STUDIO=accec1d478fb1e78aa81a86c0a4440d036d626d9
+          git cat-file -e "$PUBLIC^{commit}"
+          git cat-file -e "$STUDIO^{commit}"
+          git switch --detach "$PUBLIC"
+          git config user.name "Studio merge rehearsal"
+          git config user.email "studio-rehearsal@example.invalid"
+          result=0
+          git merge --no-commit --no-ff "$STUDIO" || result=$?
+          {
+            echo '### Studio 2.0 merge rehearsal'
+            echo "Public baseline: $PUBLIC"
+            echo "Studio baseline: $STUDIO"
+            echo "Merge exit status: $result"
+            echo 'Unmerged paths:'
+            echo '~~~'
+            git diff --name-only --diff-filter=U
+            echo '~~~'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          git status --short
+          if git rev-parse -q --verify MERGE_HEAD >/dev/null; then git merge --abort; fi
+          exit "$result"
