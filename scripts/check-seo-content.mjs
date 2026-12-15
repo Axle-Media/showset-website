@@ -45,3 +45,20 @@ console.log('Canonical internal-link regression checks passed.');
 const media=JSON.parse(readFileSync(new URL('../lib/concept-12/image-replacements.json', import.meta.url),'utf8'));
 for(const photo of media)assert(typeof photo.alt==='string'&&photo.alt.length<=125,`Review overly verbose curated image alt: ${photo.src}`);
 console.log('Curated image descriptions validated.');
+
+
+// The direct-link About Us preview is not part of the published page catalogue.
+const about = readFileSync(new URL('../app/about-us/page.tsx', import.meta.url), 'utf8');
+const aboutTitle = about.match(/const aboutTitle = "([^"]+)";/)?.[1] || '';
+const aboutDescription = about.match(/const aboutDescription = "([^"]+)";/)?.[1] || '';
+assert(aboutTitle.length >= 50 && aboutTitle.length <= 60, 'About Us title length');
+assert(aboutDescription.length >= 120 && aboutDescription.length <= 160, 'About Us description length');
+assert(!titles.has(aboutTitle) && !descriptions.has(aboutDescription), 'About Us metadata must be unique');
+assert(/Cape Town/.test(aboutDescription) && /South Africa/.test(aboutDescription) && /internationally/.test(aboutDescription), 'About Us reach');
+assert(about.includes('pageMetadata(aboutTitle, aboutDescription, aboutRoute)'), 'Use shared canonical/social metadata');
+assert(about.includes('robots: { index: false, follow: false, googleBot: { index: false, follow: false } }'), 'Unapproved About Us preview must remain noindex');
+assert(!routes.has('/about-us/'), 'Do not publish the preview in the page catalogue yet');
+assert(about.includes('"@type": "AboutPage"') && about.includes('"@type": "Person"') && about.includes('founder: founders.map(founderRef)'), 'About Us entity graph');
+assert(about.includes('jsonLd(aboutSchema)'), 'Server-render About Us structured data');
+assert.equal((about.match(/data-nosnippet=""/g) || []).length, 4, 'Keep unfinished proof and portrait placeholders outside snippets');
+console.log('About Us preview SEO source checks passed.');
