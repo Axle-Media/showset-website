@@ -27,10 +27,96 @@ jobs:
           git diff --binary "$BASE" "$STUDIO" > /tmp/studio-delta.patch
           result=0
           git apply --3way --index /tmp/studio-delta.patch || result=$?
-          echo "APPLY_RESULT=$result"
-          echo "CONFLICTS_BEGIN"
-          git diff --name-only --diff-filter=U
-          echo "CONFLICTS_END"
-          git status --short
-          echo "No push, deployment or infrastructure changes performed."
-          exit "$result"
+          test "$result" = 1
+          test "$(git diff --name-only --diff-filter=U | sort)" = "$(printf '%s\n' components/ConceptSite.tsx lib/concept-12/bridge.ts lib/concept-12/document.ts | sort)"
+          export LIVE STUDIO
+          python3 - <<'PY'
+          import os, pathlib, subprocess, json
+          def get(ref,path):
+              return subprocess.check_output(['git','show',os.environ[ref]+':'+path]).decode()
+          def rep(s,a,b):
+              assert s.count(a)==1,(a,s.count(a))
+              return s.replace(a,b,1)
+          def write(p,s):
+              pathlib.Path(p).write_text(s)
+          p='components/ConceptSite.tsx'
+          s=get('LIVE',p)
+          t=get('STUDIO',p)
+          imports=t[t.index('import CustomSite'):t.index('type LayoutProps')]
+          s=rep(s,'type LayoutProps = {',imports+'type LayoutProps = {')
+          s=s.replace('  selectedId?: string;','  selectedId?: string;\n  suppressSubmissions?: boolean;')
+          s=rep(s,'export function SiteLayout({','function TemplateSiteLayout({')
+          s=rep(s,'  selectedId,\n}: LayoutProps)','  selectedId,\n  suppressSubmissions=false,\n}: LayoutProps)')
+          s=rep(s,'{page,g,catalog,editor,reduced:false}','{page,g,catalog,editor,suppressSubmissions,reduced:false}')
+          s=rep(s,'{page,g,catalog,editor,reduced};','{page,g,catalog,editor,suppressSubmissions,reduced};')
+          s=rep(s,'  const rendered = useRef<unknown>(null);','  const authoredMotion = useRef<(() => void) | null>(null);\n  const rendered = useRef<unknown>(null);')
+          s=rep(s,'      editor: !!editor,','      editor: !!editor,\n      suppressSubmissions: context.suppressSubmissions,')
+          block=t[t.index('      // Public runtime must consume'):t.index('    } catch (error)')]
+          s=rep(s,"      document.documentElement.removeAttribute('data-showset-motion-boot');\n    } catch (error)",block+"      document.documentElement.removeAttribute('data-showset-motion-boot');\n    } catch (error)")
+          s=rep(s,'      stopArrowWatch = null;\n      host.innerHTML = serverMarkup;', '      stopArrowWatch = null;\n      authoredMotion.current?.();\n      authoredMotion.current=null;\n      dispose?.();\n      dispose=null;\n      host.innerHTML = serverMarkup;')
+          s=rep(s,'      stopArrowWatch?.();\n      dispose?.();','      stopArrowWatch?.();\n      authoredMotion.current?.();\n      authoredMotion.current=null;\n      dispose?.();')
+          block=t[t.index('    authoredMotion.current?.();\n    authoredMotion.current=null;'):t.index('    rendered.current=context;')]
+          s=rep(s,'    engine.current.refresh(optionsFor(context));\n    rendered.current=context;','    engine.current.refresh(optionsFor(context));\n'+block+'    rendered.current=context;')
+          s=rep(s,'}, [page,g,catalog,editor,reduced]);','}, [page,g,catalog,editor,reduced,suppressSubmissions]);')
+          wrapper=t[t.index('export function SiteLayout(props:'):t.index('type Props = {')]
+          s=rep(s,'type Props = {',wrapper+'type Props = {')
+          s=rep(s,'  selectedId,\n}: Props)','  selectedId,\n  suppressSubmissions,\n}: Props)')
+          s=rep(s,'      selectedId={selectedId}\n','      selectedId={selectedId}\n      suppressSubmissions={suppressSubmissions}\n')
+          write(p,s)
+          p='lib/concept-12/bridge.ts'
+          s=get('LIVE',p)
+          s='import {applyTemplateOverrides} from "../studio2/bindings";\n'+s
+          s=rep(s,'if (d.spaceTop != null) e.style.paddingTop = d.spaceTop + "px";','if (d.spaceTop != null) e.style.setProperty("padding-top",d.spaceTop+"px","important");')
+          s=rep(s,'if (d.spaceBottom != null) e.style.paddingBottom = d.spaceBottom + "px";','if (d.spaceBottom != null) e.style.setProperty("padding-bottom",d.spaceBottom+"px","important");')
+          s=rep(s,'  refineHeadingPeriods(view||host);','  refineHeadingPeriods(view||host);\n  if(page.builder?.mode==="template")applyTemplateOverrides(host,page);')
+          write(p,s)
+          p='lib/concept-12/document.ts'
+          s=get('LIVE',p)
+          t=get('STUDIO',p)
+          s=rep(s,'import "server-only";','import "server-only";\n'+t[t.index('import {composeCustom}'):t.index('import { parseHTML }')].rstrip())
+          custom=t[t.index('  if(page.builder?.mode==="custom")'):t.index('  host.innerHTML = markup;')]
+          s=rep(s,'  host.innerHTML = markup;',custom+'  host.innerHTML = markup;')
+          block=t[t.index('  // Include approved Studio chapters'):t.index('  // No-JS visitors')]
+          s=rep(s,'  // No-JS visitors',block+'  // No-JS visitors')
+          write(p,s)
+          PY
+          git add components/ConceptSite.tsx lib/concept-12/bridge.ts lib/concept-12/document.ts
+          test -z "$(git diff --name-only --diff-filter=U)"
+          git diff --cached --check -- components/ConceptSite.tsx lib/concept-12/bridge.ts lib/concept-12/document.ts
+          # Do not change the actual public-only Dockerfile or deployed content.
+          git diff --quiet HEAD -- Dockerfile next.config.ts content/pages.json content/globals.json app/about-us/page.tsx .github/workflows/railway-public.yml
+          python3 - <<'PY'
+          import json, os, subprocess
+          def git(*args):
+              return subprocess.check_output(['git',*args])
+          print('TREE_META '+json.dumps({'base_tree':git('rev-parse','HEAD^{tree}').decode().strip(),'tree':git('write-tree').decode().strip(),'parent':git('rev-parse','HEAD').decode().strip()}))
+          for raw in git('diff','--cached','--name-only','-z','HEAD').split(b'\0'):
+              if not raw: continue
+              path=raw.decode()
+              entry=git('ls-files','--stage','--',path).decode().strip()
+              if not entry:
+                  print('TREE_ENTRY '+json.dumps({'path':path,'sha':None}))
+                  continue
+              mode,sha,stage=entry.split('\t')[0].split()
+              assert stage=='0'
+              known=False
+              for ref in ('HEAD',os.environ['STUDIO']):
+                  v=subprocess.run(['git','rev-parse',ref+':'+path],capture_output=True,text=True)
+                  if v.returncode==0 and v.stdout.strip()==sha: known=True
+              item={'path':path,'mode':mode,'type':'blob'}
+              if known: item['sha']=sha
+              else: item['content']=git('cat-file','blob',sha).decode()
+              payload=json.dumps(item,ensure_ascii=True)
+              for i in range(0,len(payload),3500):
+                  print('TREE_CHUNK '+json.dumps({'path':path,'index':i//3500,'data':payload[i:i+3500]}))
+              print('TREE_END '+json.dumps(path))
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint:source
+      - run: npm run check:seo
+      - run: npm run build
