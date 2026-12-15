@@ -48,6 +48,7 @@ export default function RootLayout({
   return (
     <html lang="en-GB" suppressHydrationWarning>
       <head>
+        <link rel="alternate" type="text/plain" title="Showset AI-readable site overview" href="/llms.txt" />
         <script dangerouslySetInnerHTML={{__html:`try{history.scrollRestoration="manual";if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.setAttribute("data-showset-motion-boot","");setTimeout(()=>document.documentElement.removeAttribute("data-showset-motion-boot"),5000)}}catch{}`}} />
         <link
           rel="preload"
