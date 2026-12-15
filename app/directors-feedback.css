@@ -190,19 +190,28 @@
   }
 }
 
-/* Homepage featured case studies: centre both headline lines across the
-   card's content area and cap the preview copy at four visible lines.
-   Full project copy and the existing link alignment remain unchanged. */
+/* Shared Home and About Us featured carousel: left-align project headings
+   on desktop/tablet, centre on mobile only. Preserve the four-line copy cap
+   and existing link alignment. */
 .concept-12-root #main #portfolio-section .case-story > h3 {
   align-self:stretch;
   width:100%;
   min-width:0;
-  text-align:center!important;
+  text-align:left!important;
 }
 .concept-12-root #main #portfolio-section .case-story > h3 > .case-title-line {
   width:100%;
-  margin-inline:auto;
-  text-align:center!important;
+  margin-inline:0;
+  text-align:left!important;
+}
+@media (max-width:600px) {
+  .concept-12-root #main #portfolio-section .case-story > h3,
+  .concept-12-root #main #portfolio-section .case-story > h3 > .case-title-line {
+    text-align:center!important;
+  }
+  .concept-12-root #main #portfolio-section .case-story > h3 > .case-title-line {
+    margin-inline:auto;
+  }
 }
 .concept-12-root #main #portfolio-section .case-story > p:not([hidden]) {
   display:-webkit-box;
