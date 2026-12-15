@@ -2,21 +2,26 @@ import type { Metadata } from "next";
 import { parseHTML } from "linkedom";
 import { conceptDocument } from "@/lib/concept-12/document";
 import { defaultPages, defaultGlobals } from "@/lib/data";
+import { siteOrigin, organisation, pageMetadata, jsonLd } from "@/lib/concept-12/metadata";
 import LegalMobileMenu from "@/components/LegalMobileMenu";
 import AboutFeaturedCarousel from "@/components/AboutFeaturedCarousel";
 import AboutScrollMotion from "@/components/AboutScrollMotion";
 
+const aboutRoute = "/about-us/";
+const aboutTitle = "About Showset | Events & Creative Agency South Africa";
+const aboutDescription = "Meet the founders of Showset, a Cape Town events and creative agency delivering events, design, digital and production across South Africa and internationally.";
+const aboutMeta = pageMetadata(aboutTitle, aboutDescription, aboutRoute);
 export const metadata: Metadata = {
-  title: "About us | Showset",
-  description: "Meet the people behind Showset, an independent events and creative agency in Cape Town working across South Africa and internationally.",
+  ...aboutMeta,
+  // The direct-link preview stays out of Search until its proof and imagery are approved.
   robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
 };
 
-type Founder = { name: string; role: string; copy: string; portrait?: string; gif?: string };
+type Founder = { id: string; name: string; role: string; copy: string; portrait?: string; gif?: string };
 const founders: Founder[] = [
-  { name: "Sammy Gorman", role: "Events & experiences", copy: "The organiser. Making the big picture happen without losing sight of the little things." },
-  { name: "Wayne van Schalkwyk", role: "Live & production", copy: "The problem solver. Keeping the show moving, even when the unexpected happens." },
-  { name: "James Geldenhuys", role: "Creative & digital", copy: "The ideas person. Turning a good brief into something people actually remember.", gif: "https://media1.tenor.com/m/8thjMy0CfgkAAAAd/jim-carrey-bruce-almighty.gif" },
+  { id: "sammy-gorman", name: "Sammy Gorman", role: "Events & experiences", copy: "The organiser. Making the big picture happen without losing sight of the little things." },
+  { id: "wayne-van-schalkwyk", name: "Wayne van Schalkwyk", role: "Live & production", copy: "The problem solver. Keeping the show moving, even when the unexpected happens." },
+  { id: "james-geldenhuys", name: "James Geldenhuys", role: "Creative & digital", copy: "The ideas person. Turning a good brief into something people actually remember.", gif: "https://media1.tenor.com/m/8thjMy0CfgkAAAAd/jim-carrey-bruce-almighty.gif" },
 ];
 const serviceDescriptions: Record<string, string> = {
   "/events-experiences/": "Conferences, launches and celebrations.",
@@ -30,13 +35,34 @@ const services = defaultGlobals.header.services.map(({ label, href }) => ({
   body: serviceDescriptions[href] ?? "",
 }));
 
+const aboutUrl = aboutMeta.alternates.canonical;
+const founderRef = (person: Founder) => ({ "@id": aboutUrl + "#" + person.id });
+const aboutSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "AboutPage", "@id": aboutUrl + "#webpage", url: aboutUrl, name: aboutTitle,
+      description: aboutDescription, isPartOf: { "@id": siteOrigin + "/#website" }, inLanguage: "en-GB",
+      about: { "@id": organisation }, mainEntity: { "@id": organisation },
+      breadcrumb: { "@id": aboutUrl + "#breadcrumbs" },
+      mentions: [...founders.map(founderRef), ...services.map(service => ({ "@id": siteOrigin + service.href + "#service" }))] },
+    { "@type": "Organization", "@id": organisation, founder: founders.map(founderRef) },
+    ...founders.map(person => ({ "@type": "Person", ...founderRef(person), name: person.name,
+      jobTitle: "Co-founder", description: person.role + ". " + person.copy,
+      worksFor: { "@id": organisation }, url: aboutUrl + "#" + person.id })),
+    { "@type": "BreadcrumbList", "@id": aboutUrl + "#breadcrumbs", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: siteOrigin + "/" },
+      { "@type": "ListItem", position: 2, name: "About Us", item: aboutUrl },
+    ] },
+  ],
+};
+
 function FounderCard({ person, index }: { person: Founder; index: number }) {
-  return <article className="about-founder">
+  return <article className="about-founder" id={person.id}>
     <label className="about-portrait">
       <input className="about-motion-toggle" type="checkbox" aria-label={`Toggle personality preview for ${person.name}`} />
       <span className="about-portrait-front">
         {person.portrait ? <img src={person.portrait} alt={person.name} width={600} height={720} /> :
-          <span className="about-image-placeholder"><svg viewBox="0 0 48 48" width="48" height="48" fill="none" aria-hidden="true"><circle cx="24" cy="16" r="8" stroke="currentColor" strokeWidth="1.5"/><path d="M9 40c0-8 6-13 15-13s15 5 15 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg><span>Founder portrait {index + 1}</span></span>}
+          <span className="about-image-placeholder" data-nosnippet=""><svg viewBox="0 0 48 48" width="48" height="48" fill="none" aria-hidden="true"><circle cx="24" cy="16" r="8" stroke="currentColor" strokeWidth="1.5"/><path d="M9 40c0-8 6-13 15-13s15 5 15 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg><span>Founder portrait {index + 1}</span></span>}
       </span>
       <span className="about-portrait-motion" aria-hidden="true">
         {person.gif ? <img src={person.gif} alt="" width={600} height={720} loading="lazy" referrerPolicy="no-referrer" /> :
@@ -62,6 +88,7 @@ export default function AboutUsPage() {
 
   return <div className="concept-12-root legal-page about-preview">
     <style>{styles}</style>
+    <script id="showset-about-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(aboutSchema) }} />
     <a className="skip-link" href="#main">Skip to content</a>
     <div dangerouslySetInnerHTML={{ __html: header + mobile }} />
     <LegalMobileMenu />
@@ -70,7 +97,7 @@ export default function AboutUsPage() {
       <section className="about-hero">
         <div className="about-inner">
           <h1>Events run by the<br className="about-desktop-break" /> <em>people who plan them<span className="headline-period" data-period-tone="light">.</span></em></h1>
-          <p>Three founders. One hands-on team. From the first conversation to the last guest leaving, we are right there with you.</p>
+          <p>We are a founder-led events and creative agency based in Cape Town, working across South Africa and internationally. Three founders. One hands-on team. From the first conversation to the last guest leaving, we are right there with you.</p>
           <div className="about-actions"><a className="solid-link" href="/contact/#contact-form">Start a conversation <span aria-hidden="true"><svg className="showset-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" focusable="false"><path d="M7 7h10v10 M7 17 17 7" /></svg></span></a><a className="text-arrow-link" href="#about-work">See our work <span aria-hidden="true"><svg className="showset-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" focusable="false"><path d="M7 7h10v10 M7 17 17 7" /></svg></span></a></div>
         </div>
       </section>
@@ -97,8 +124,8 @@ export default function AboutUsPage() {
           <AboutFeaturedCarousel markup={carousel} motionEnabled={defaultGlobals.motion.enabled} />
           <div className="about-proof">
             <h3>Before Showset<span>.</span></h3><p>Our founders bring experience from across the industry.</p>
-            <div className="about-proof-grid">{["Previous project", "Previous project", "Previous project", "Previous project"].map((item, i) => <div className="about-proof-placeholder" key={i}><span>{item} {i+1}</span><small>Project / client to confirm</small></div>)}</div>
-            <div className="about-metrics">{["Combined years of experience", "Events delivered", "Largest audience"].map(label => <div key={label}><strong>[To confirm]</strong><small>{label}</small></div>)}</div>
+            <div className="about-proof-grid" data-nosnippet="">{["Previous project", "Previous project", "Previous project", "Previous project"].map((item, i) => <div className="about-proof-placeholder" key={i}><span>{item} {i+1}</span><small>Project / client to confirm</small></div>)}</div>
+            <div className="about-metrics" data-nosnippet="">{["Combined years of experience", "Events delivered", "Largest audience"].map(label => <div key={label}><strong>[To confirm]</strong><small>{label}</small></div>)}</div>
           </div>
         </div>
       </section>
@@ -107,7 +134,7 @@ export default function AboutUsPage() {
           <div className="about-services">{services.map(s => <a key={s.href} className="about-service" href={s.href}><h3>{s.title}<span>.</span></h3><p>{s.body}</p><span className="about-text-link">Find out more <span aria-hidden="true">↗</span></span></a>)}</div>
         </div>
       </section>
-      <section className="about-section about-testimonial"><div className="about-inner"><blockquote><p>“[A real client quote about working with the Showset founders.]”</p><cite>Client name and company to confirm</cite></blockquote></div></section>
+      <section className="about-section about-testimonial"><div className="about-inner"><blockquote data-nosnippet=""><p>“[A real client quote about working with the Showset founders.]”</p><cite>Client name and company to confirm</cite></blockquote></div></section>
       <div dangerouslySetInnerHTML={{ __html: closing }} />
     </main>
     <div dangerouslySetInnerHTML={{ __html: footer }} />
