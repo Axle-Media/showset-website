@@ -321,6 +321,11 @@ export function bindConcept(
             if (visual && !visual.querySelector("img")) {
               const img = document.createElement("img");
               img.alt = "";
+              // Set reflected attributes explicitly: the SSR DOM implementation
+              // does not reliably serialize the browser loading/decoding properties.
+              img.setAttribute("loading", "lazy");
+              img.setAttribute("decoding", "async");
+              img.setAttribute("fetchpriority", "low");
               visual.replaceChildren(img);
               visual.classList.remove("service-digital");
             }
@@ -648,7 +653,7 @@ export function bindConcept(
     const logo = g.brand.logo || "/brand/approved-wordmark.png";
     const footerLogo = !!e.closest("footer");
     e.setAttribute("aria-label", "Showset home");
-    e.innerHTML = `<img class="approved-wordmark" src="${escape(safeHref(logo))}" alt="Showset, events and creative agency" width="962" height="250" decoding="async" loading="${footerLogo ? "lazy" : "eager"}"${footerLogo ? ' fetchpriority="low"' : ""}>`;
+    e.innerHTML = `<img class="approved-wordmark" src="${escape(safeHref(logo))}" alt="Showset, events and creative agency" width="962" height="250" decoding="async" loading="${footerLogo ? "lazy" : "eager"}"${footerLogo ? ' fetchpriority="low"' : ""}><span class="brand-link-label">Showset home</span>`;
   });
   if (g.theme.patternOpacity !== defaultGlobals.theme.patternOpacity)
     host.style.setProperty("--refine-pattern-opacity", String(g.theme.patternOpacity));
