@@ -6,6 +6,7 @@ import { normalizePublicLinks } from '../lib/concept-12/route-content.js';
 const pages = JSON.parse(readFileSync(new URL('../content/pages.json', import.meta.url), 'utf8'));
 const routes = new Set();
 const titles = new Set();
+const descriptions = new Set();
 
 for (const [key, page] of Object.entries(pages)) {
   assert.equal(page.slug, key, `Page slug mismatch: ${key}`);
@@ -22,8 +23,11 @@ for (const [key, page] of Object.entries(pages)) {
     assert(finalTitle.length >= 50 && finalTitle.length <= 60, 'Homepage title must be concise and descriptive');
     assert(/South Africa/i.test(finalTitle) && /events/i.test(finalTitle) && /creative agency/i.test(finalTitle), 'Homepage title must describe agency and national reach');
   }
-  assert(description.length >= 75 && description.length <= 300,
-    `SEO description must be 75–300 characters: ${key} (${description.length})`);
+  assert(description.length >= 120 && description.length <= 160,
+    `SEO description must fit the editorial snippet budget (120–160 characters): ${key} (${description.length})`);
+  assert(!descriptions.has(description), `Duplicate SEO description: ${key}`);
+  descriptions.add(description);
+  if(key === "home") assert(description.length <= 145, "Homepage description must retain a conservative display-length budget");
   if (['home','events-experiences','creative-design','digital-marketing','content-production','our-studio','our-work','contact'].includes(key)) assert(/South Africa/i.test(description)&&/internationally/i.test(description), `Missing national and international reach: ${key}`);
   assert(!description.includes('—'), `Unapproved em dash in SEO description: ${key}`);
 }
