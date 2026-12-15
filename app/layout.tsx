@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   icons: { icon: [{ url: "/favicon.ico", type: "image/x-icon" }, { url: "/brand/approved-icon.png", type: "image/png" }] },
   title: "Showset | Events & Creative Agency",
   description: siteDescription,
-  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-video-preview": -1 } },
 };
 export const viewport: Viewport = {
   width: "device-width",
