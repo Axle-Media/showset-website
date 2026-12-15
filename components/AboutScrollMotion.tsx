@@ -10,7 +10,7 @@ export default function AboutScrollMotion({ enabled }: { enabled: boolean }) {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (preference.matches) return;
     const targets = Array.from(root.querySelectorAll<HTMLElement>(
-      ".about-founder, .about-service, .about-values > div"
+      ".about-founder, .about-service, .about-values > div, .about-metrics > div"
     ));
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
