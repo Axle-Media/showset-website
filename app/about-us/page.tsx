@@ -138,7 +138,7 @@ const styles = `
 .about-preview .about-portrait:focus-within{outline:2px solid var(--teal);outline-offset:-4px}
 .about-preview .about-portrait-front,.about-preview .about-portrait-motion{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .25s}
 .about-preview .about-portrait img{width:100%;height:100%;object-fit:cover}
-.about-preview .about-portrait-motion img{object-fit:contain;background:var(--deep)}
+.about-preview .about-portrait-motion img{object-fit:cover;object-position:center center;background:var(--deep)}
 .about-preview .about-image-placeholder,.about-preview .about-gif-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;text-align:center;padding:18px;font-size:14px}
 .about-preview .about-image-placeholder svg{width:48px;height:48px;opacity:.65}
 .about-preview .about-portrait-motion{opacity:0;background:radial-gradient(ellipse at 50% 40%,#176b72,var(--navy));pointer-events:none}
