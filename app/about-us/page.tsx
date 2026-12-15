@@ -34,7 +34,7 @@ function FounderCard({ person, index }: { person: Founder; index: number }) {
       </span>
       <span className="about-portrait-motion" aria-hidden="true">
         {person.gif ? <img src={person.gif} alt="" width={600} height={720} /> :
-          <span className="about-gif-placeholder"><span className="about-play">▶</span><strong>Personality in motion.</strong><small>GIF preview placeholder</small></span>}
+          <span className="about-gif-placeholder"><span className="about-play">▶</span></span>}
       </span>
     </label>
     <div className="about-founder-body"><span className="about-role">{person.role}</span><h3>{person.name}</h3><p>{person.copy}</p></div>
@@ -135,7 +135,6 @@ const styles = `
 .about-preview .about-image-placeholder,.about-preview .about-gif-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;text-align:center;padding:18px;font-size:14px}
 .about-preview .about-image-placeholder svg{width:48px;height:48px;opacity:.65}
 .about-preview .about-portrait-motion{opacity:0;background:radial-gradient(ellipse at 50% 40%,#176b72,var(--navy));pointer-events:none}
-.about-preview .about-portrait-motion strong{color:var(--ice);font-family:var(--display);font-size:var(--showset-card-size);letter-spacing:var(--v12-head-tracking)}
 .about-preview .about-play{border:1px solid var(--teal);width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:var(--teal);font-size:19px}
 .about-preview .about-motion-toggle:checked~.about-portrait-motion{opacity:1}
 .about-preview .about-motion-toggle:checked~.about-portrait-front{opacity:0}
