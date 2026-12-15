@@ -3,6 +3,7 @@ import { parseHTML } from "linkedom";
 import { conceptDocument } from "@/lib/concept-12/document";
 import { defaultPages, defaultGlobals } from "@/lib/data";
 import LegalMobileMenu from "@/components/LegalMobileMenu";
+import AboutFeaturedCarousel from "@/components/AboutFeaturedCarousel";
 
 export const metadata: Metadata = {
   title: "About us | Showset",
@@ -21,10 +22,6 @@ const services = [
   { title: "Live & production", body: "Live shows, staging, film and photography.", href: "/content-production/" },
   { title: "Creative", body: "Brand identities, design and creative campaigns.", href: "/creative-design/" },
   { title: "Digital", body: "Websites, content and digital marketing.", href: "/digital-marketing/" },
-];
-const work = [
-  { title: "The Amaze-Ball", category: "Events & experiences", copy: "A charity padel tournament and cocktail evening with purpose beyond the court.", href: "/work/the-amaze-ball/", image: "/media/showset/amaze-ball/amaze-ball-hero-edited-v2.webp" },
-  { title: "ProVault", category: "Creative, digital & content", copy: "A connected brand and digital platform for Freestyle Legends.", href: "/work/provault/", image: "/media/provault/16-platform-creative-workspace.webp" },
 ];
 
 function FounderCard({ person, index }: { person: Founder; index: number }) {
@@ -55,6 +52,7 @@ export default function AboutUsPage() {
   const header = source.querySelector(".site-header")?.outerHTML || "";
   const mobile = source.querySelector(".mobile-panel")?.outerHTML || "";
   const footer = source.querySelector(".footer")?.outerHTML || "";
+  const carousel = source.querySelector("#case-carousel")?.outerHTML || "";
 
   return <div className="concept-12-root legal-page about-preview">
     <style>{styles}</style>
@@ -89,10 +87,7 @@ export default function AboutUsPage() {
       <section className="about-section" id="about-work">
         <div className="about-inner">
           <div className="about-section-heading"><h2>Our work<span>.</span></h2><a className="about-text-link" href="/our-work/">All work <span aria-hidden="true">↗</span></a></div>
-          <div className="about-work-grid">{work.map(project => <a className="about-work-card" href={project.href} key={project.href}>
-            <div className="about-work-image"><img src={project.image} alt={project.title} width={900} height={600} loading="lazy" /></div>
-            <div className="about-work-body"><span className="about-role">{project.category}</span><h3>{project.title} <span aria-hidden="true">↗</span></h3><p>{project.copy}</p></div>
-          </a>)}</div>
+          <AboutFeaturedCarousel markup={carousel} motionEnabled={defaultGlobals.motion.enabled} />
           <div className="about-proof">
             <h3>Before Showset<span>.</span></h3><p>Our founders bring experience from across the industry.</p>
             <div className="about-proof-grid">{["Previous project", "Previous project", "Previous project", "Previous project"].map((item, i) => <div className="about-proof-placeholder" key={i}><span>{item} {i+1}</span><small>Project / client to confirm</small></div>)}</div>
@@ -119,10 +114,10 @@ const styles = `
 .about-preview .about-hero{padding:clamp(150px,15vw,235px) 0 clamp(65px,8vw,120px);background:radial-gradient(ellipse at 12% 0%,var(--navy) 0%,transparent 80%)}
 .about-preview #main h1{font-size:clamp(42px,6.15vw,94px)!important;line-height:1.06!important;letter-spacing:-.055em!important;font-weight:700;max-width:1130px;margin:0 0 25px}
 .about-preview #main h2{font-size:clamp(30px,3.7vw,56px)!important;line-height:1.15!important;letter-spacing:-.045em!important;margin:0 0 30px}
-.about-preview #main h3{font-size:clamp(20px,2vw,28px)!important;line-height:1.2!important;letter-spacing:-.035em!important;margin:0 0 10px}
-.about-preview #main h2 span,.about-preview #main h3 span{color:var(--teal)}
+.about-preview #main h3:not(.case-story h3){font-size:clamp(20px,2vw,28px)!important;line-height:1.2!important;letter-spacing:-.035em!important;margin:0 0 10px}
+.about-preview #main h2 span,.about-preview #main h3:not(.case-story h3) span{color:var(--teal)}
 .about-preview #main h1 em span,.about-preview #main h2 em span{color:var(--ice)}
-.about-preview #main p{font-size:17px!important;line-height:1.65;color:var(--muted);margin:0}
+.about-preview #main p:not(.case-story p){font-size:17px!important;line-height:1.65;color:var(--muted);margin:0}
 .about-preview .about-hero p{max-width:600px}
 .about-preview .about-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
 .about-preview .about-button{display:inline-flex;align-items:center;justify-content:center;gap:24px;min-height:48px;border-radius:100px;padding:12px 23px;font-size:14px!important;font-weight:700;border:1px solid transparent;transition:box-shadow .2s,border-color .2s}
@@ -159,7 +154,7 @@ const styles = `
 .about-preview .about-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:18px}
 .about-preview .about-text-link{color:var(--teal);font-size:14px!important;font-weight:650;white-space:nowrap}
 .about-preview .about-text-link:hover{text-decoration:underline;text-underline-offset:4px}
-.about-preview .about-work-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.about-preview #portfolio-section{padding:0;background:none;overflow:visible}
 .about-preview .about-work-image{aspect-ratio:16/10;overflow:hidden;background:var(--navy2)}
 .about-preview .about-work-image img{transition:transform .45s}
 .about-preview .about-work-card:hover img{transform:scale(1.035)}
