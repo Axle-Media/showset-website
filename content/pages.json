@@ -22,7 +22,7 @@
             "id": "hero-second-scene",
             "title": "Where strategy",
             "accent": "meets spectacle.",
-            "description": "A full-service events and creative agency in Cape Town, pairing strategic thinking with exceptional craft to create experiences that resonate long after the final moment.",
+            "description": "We connect strategy, design and technical craft, from the first brief to the final cue, creating moments that leave a lasting impression.",
             "image": "",
             "href": ""
           }
@@ -36,7 +36,7 @@
         "type": "split",
         "headline": "Too good to leave",
         "accent": "on the drawing board.",
-        "body": "We live for the moment an idea clicks. From events and branding to digital and live production, we bring every discipline together. Based in Cape Town, we work across South Africa and internationally.",
+        "body": "We live for the moment an idea clicks. From planning and brand identity to websites, campaigns and live production, we bring every discipline together. Based in Cape Town, we work across South Africa and internationally.",
         "image": "",
         "pattern": true,
         "reveal": false,
@@ -226,7 +226,7 @@
     ],
     "seo": {
       "title": "Full-Service Events & Creative Agency South Africa | Showset",
-      "description": "Showset is a Cape Town-based events and creative agency offering event management, branding, digital marketing and production across South Africa and internationally."
+      "description": "Showset is a Cape Town events and creative agency for branding, digital marketing and production across South Africa and internationally."
     }
   },
   "events-experiences": {
@@ -546,7 +546,7 @@
     ],
     "seo": {
       "title": "Event Management & Production South Africa | Showset",
-      "description": "We plan and deliver corporate events, conferences, brand activations and experiences across South Africa and internationally, from concept to production."
+      "description": "Corporate events, conferences, brand activations and event production across South Africa and internationally. From concept to delivery."
     }
   },
   "creative-design": {
@@ -801,7 +801,7 @@
     ],
     "seo": {
       "title": "Branding & Creative Design Agency South Africa | Showset",
-      "description": "We create brand identities, campaigns, packaging, print and creative experiences for businesses across South Africa and internationally."
+      "description": "Brand identity, campaigns, packaging, print and graphic design for businesses across South Africa and internationally. Made with purpose."
     }
   },
   "digital-marketing": {
@@ -1068,7 +1068,7 @@
     ],
     "seo": {
       "title": "Website Design & Digital Marketing South Africa | Showset",
-      "description": "We develop websites, digital campaigns, marketing and technology for brands across South Africa and internationally."
+      "description": "Website design, development, digital campaigns and marketing for businesses across South Africa and internationally. From strategy to launch."
     }
   },
   "content-production": {
@@ -1342,7 +1342,7 @@
     ],
     "seo": {
       "title": "Film, Photography & Live Production South Africa | Showset",
-      "description": "We deliver film, photography, motion graphics, live streaming and technical production across South Africa and internationally."
+      "description": "Film, photography, motion graphics, live streaming and technical event production across South Africa and internationally."
     }
   },
   "our-studio": {
@@ -1477,7 +1477,7 @@
     ],
     "seo": {
       "title": "About Our Events & Creative Agency South Africa | Showset",
-      "description": "Meet Showset, a Cape Town-based events and creative agency connecting strategy, design, digital and production across South Africa and internationally."
+      "description": "Meet our Cape Town events and creative team. We connect design, digital and production for projects across South Africa and internationally."
     }
   },
   "our-work": {
@@ -1588,7 +1588,7 @@
     ],
     "seo": {
       "title": "Events, Branding & Digital Portfolio | Showset",
-      "description": "Explore Showset's event, creative, digital and production portfolio. Based in Cape Town, we welcome briefs from across South Africa and internationally."
+      "description": "Explore Showset's event, design, digital and production portfolio. We welcome new briefs from across South Africa and internationally."
     }
   },
   "made-to-be-remembered": {
@@ -1961,7 +1961,7 @@
     ],
     "seo": {
       "title": "Contact Our Events & Creative Agency South Africa | Showset",
-      "description": "Talk to Showset about your next event, brand, website or production. Based in Cape Town, we welcome enquiries from across South Africa and internationally."
+      "description": "Talk to Showset about your event, brand, website or production. Based in Cape Town, we work across South Africa and internationally."
     }
   },
   "services": {
@@ -1974,7 +1974,7 @@
         "type": "pagehero",
         "headline": "Different disciplines.",
         "accent": "One connected team.",
-        "body": "A launch might need an identity. An event might need a digital home. A campaign might need a film, a space or a piece of technology to make it work. We move between all four worlds so the idea stays in one piece.",
+        "body": "Events, branding, design, digital marketing and production in one connected agency. Explore our capabilities across South Africa and internationally.",
         "image": "/media/rigging.webp",
         "pattern": false,
         "reveal": false,
@@ -2142,7 +2142,7 @@
     ],
     "seo": {
       "title": "The Amaze-Ball | Charity Padel Event | Showset",
-      "description": "How Showset organised The Amaze-Ball for Amazeballs, bringing venue setup, event production, lighting, sound, screens and live broadcasting together in Century City."
+      "description": "Showset delivered The Amaze-Ball for Amazeballs in Century City, including venue setup, event production, sound, lighting and live broadcasting."
     },
     "projectModules": [
       {
