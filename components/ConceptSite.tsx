@@ -12,6 +12,11 @@ import { patchConcept } from "@/lib/concept-12/patch";
 import { replaceUpRightArrows, watchUpRightArrows } from "@/lib/concept-12/up-right-arrows";
 import { safeHref } from "@/lib/safe";
 import { compatiblePages, compatibleGlobals } from "@/lib/concept-12/compat";
+import CustomSite from "./studio2/CustomSite";
+import {applyTemplateExtensions} from "@/lib/studio2/template-extensions";
+import {applyTemplateOverrides} from "@/lib/studio2/bindings";
+import {mountNodeMotion} from "@/lib/studio2/motion";
+import {nodeMotions} from "@/lib/studio2/render";
 type LayoutProps = {
   page: PageData;
   g: Globals;
@@ -20,9 +25,10 @@ type LayoutProps = {
   editor?: boolean;
   onSelect?: (id: string) => void;
   selectedId?: string;
+  suppressSubmissions?: boolean;
 };
 /** Public site and Studio mount the same original Concept 12 DOM and runtime. */
-export function SiteLayout({
+function TemplateSiteLayout({
   page,
   g,
   catalog = defaultPages,
@@ -30,14 +36,16 @@ export function SiteLayout({
   editor,
   onSelect,
   selectedId,
+  suppressSubmissions=false,
 }: LayoutProps) {
   const pathname = usePathname();
   const root = useRef<HTMLDivElement>(null),
     select = useRef(onSelect),
     lastRoute = useRef(page.route);
   select.current = onSelect;
-  const latest = useRef({page,g,catalog,editor,reduced:false});
+  const latest = useRef({page,g,catalog,editor,suppressSubmissions,reduced:false});
   const engine = useRef<ReturnType<typeof mountConcept> | null>(null);
+  const authoredMotion = useRef<(() => void) | null>(null);
   const rendered = useRef<unknown>(null);
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
@@ -47,7 +55,7 @@ export function SiteLayout({
     q.addEventListener("change", sync);
     return () => q.removeEventListener("change", sync);
   }, []);
-  latest.current = {page,g,catalog,editor,reduced};
+  latest.current = {page,g,catalog,editor,suppressSubmissions,reduced};
   function optionsFor(context: typeof latest.current) {
     const {page,g,catalog,editor,reduced}=context;
     return {
@@ -60,6 +68,7 @@ export function SiteLayout({
         return entry ? conceptMetadata(entry) : undefined;
       },
       editor: !!editor,
+      suppressSubmissions: context.suppressSubmissions,
       staticMotion: !g.motion.enabled || reduced || !!editor,
       heroScale: Math.max(1, Math.min(3, g.motion.heroScale)),
       storyParallax: Math.max(0, Math.min(3, g.motion.storyParallax)),
@@ -148,10 +157,24 @@ export function SiteLayout({
       replaceUpRightArrows(host);
       stopArrowWatch = watchUpRightArrows(host);
       dispose = mountConcept(host, optionsFor(latest.current));
+      // Public runtime must consume the same approved builder chapters and
+      // native editorial replacements that Studio previews. Studio itself
+      // owns these mutations inside its dedicated preview, so skip it here.
+      if (!editor && page.builder?.mode === "template") {
+        const extension = applyTemplateExtensions(host,page);
+        applyTemplateOverrides(host,page);
+        authoredMotion.current?.();
+        authoredMotion.current = extension ? mountNodeMotion(host,
+          nodeMotions(page),g.motion.enabled&&!reduced) : null;
+      }
     } catch (error) {
       console.error("SHOWSET interactive page failed; restoring static content", error);
       stopArrowWatch?.();
       stopArrowWatch = null;
+      authoredMotion.current?.();
+      authoredMotion.current=null;
+      dispose?.();
+      dispose=null;
       host.innerHTML = serverMarkup;
       replaceUpRightArrows(host);
       host.dataset.caseMotion = "off";
@@ -186,6 +209,8 @@ export function SiteLayout({
     return () => {
       host.removeEventListener("click", choose, true);
       stopArrowWatch?.();
+      authoredMotion.current?.();
+      authoredMotion.current=null;
       dispose?.();
       engine.current=null;
     };
@@ -196,8 +221,16 @@ export function SiteLayout({
     const context=latest.current;
     patchConcept(host, host.dataset.conceptRoute || keyForRoute(page.route) || "home", {catalog:{...catalog,[page.slug]:page},g,editor});
     engine.current.refresh(optionsFor(context));
+    authoredMotion.current?.();
+    authoredMotion.current=null;
+    if (!editor && page.builder?.mode === "template") {
+      const extension=applyTemplateExtensions(host,page);
+      applyTemplateOverrides(host,page);
+      authoredMotion.current=extension ? mountNodeMotion(host,
+        nodeMotions(page),g.motion.enabled&&!reduced) : null;
+    }
     rendered.current=context;
-  }, [page,g,catalog,editor,reduced]);
+  }, [page,g,catalog,editor,reduced,suppressSubmissions]);
   useEffect(() => {
     root.current
       ?.querySelectorAll("[data-section]")
@@ -220,6 +253,7 @@ export function SiteLayout({
     />
   );
 }
+export function SiteLayout(props:LayoutProps){return props.page.builder?.mode==="custom"?<CustomSite {...props} catalog={props.catalog||defaultPages} />:<TemplateSiteLayout {...props}/>;}
 type Props = {
   initialPage: PageData;
   initialGlobals: Globals;
@@ -227,6 +261,7 @@ type Props = {
   editor?: boolean;
   onSelect?: (id: string) => void;
   selectedId?: string;
+  suppressSubmissions?: boolean;
 };
 export default function SiteShell({
   initialPage,
@@ -235,6 +270,7 @@ export default function SiteShell({
   editor,
   onSelect,
   selectedId,
+  suppressSubmissions,
 }: Props) {
   const [catalog, setCatalog] = useState(defaultPages),
     [page, setPage] = useState(initialPage),
@@ -298,6 +334,7 @@ export default function SiteShell({
       editor={editor}
       onSelect={onSelect}
       selectedId={selectedId}
+      suppressSubmissions={suppressSubmissions}
     />
   );
 }
