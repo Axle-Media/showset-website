@@ -28,6 +28,7 @@ import "./mobile-alignment-qc.css";
 import "./directors-feedback.css";
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
+  icons: { icon: [{ url: "/favicon.ico", type: "image/x-icon" }, { url: "/brand/approved-icon.png", type: "image/png" }] },
   title: "Showset | Events & Creative Agency",
   description:
     "Events, creative design, digital experiences and production in one connected agency. We think, design, plan and make ideas happen.",

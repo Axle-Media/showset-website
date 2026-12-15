@@ -7,9 +7,9 @@ const https=require('node:https');
 const {createHash}=require('node:crypto');
 // Undici fetch may replace Host with the URL authority. Use a raw request
 // and assert the actual response, not a request to the default loopback host.
-const hostRequest=(pathname,host)=>new Promise((resolve,reject)=>{
+const hostRequest=(pathname,host,extraHeaders={})=>new Promise((resolve,reject)=>{
  const url=new URL(pathname,base),transport=url.protocol==='https:'?https:http;
- const req=transport.request(url,{method:'GET',headers:{Host:host}},res=>{res.resume();res.once('end',()=>resolve({status:res.statusCode,headers:res.headers}))});
+ const req=transport.request(url,{method:'GET',headers:{Host:host,...extraHeaders}},res=>{res.resume();res.once('end',()=>resolve({status:res.statusCode,headers:res.headers}))});
  req.setTimeout(10000,()=>req.destroy(new Error('host request timeout')));req.on('error',reject);req.end();
 });
 const base=process.env.SHOWSET_BASE_URL||'http://127.0.0.1:3000';
@@ -21,7 +21,17 @@ const check=(label,pass,detail)=>{report.security.push({label,pass:!!pass,detail
 const cleanURL=value=>{try{const u=new URL(value);return u.origin+u.pathname}catch{return String(value).split('?')[0].slice(0,100)}};
 async function security(){
  const home=await fetch(base+'/');
- check('CSP report-only',home.headers.has('content-security-policy-report-only'));
+ check('CSP report-only resource monitoring retained',home.headers.has('content-security-policy-report-only'));
+ const enforced=home.headers.get('content-security-policy')||'';
+ check('enforced document CSP restrictions',["object-src 'none'","base-uri 'self'","frame-ancestors 'self'","form-action 'self' mailto:"].every(v=>enforced.includes(v)),enforced);
+ const compressed=await hostRequest('/','showset.co.za',{'Accept-Encoding':'gzip'});
+ check('HTML compression available',compressed.status===200&&compressed.headers['content-encoding']==='gzip',compressed.headers['content-encoding']||null);
+ for(const path of ['/favicon.ico','/brand/approved-icon.png']){
+  const icon=await fetch(base+path);
+  check('approved icon available '+path,icon.status===200&&/^image\//.test(icon.headers.get('content-type')||''));
+ }
+ const llms=await fetch(base+'/llms.txt');
+ check('AI discovery file publicly accessible',llms.status===200&&(await llms.text()).startsWith('# Showset'));
  check('nosniff',home.headers.get('x-content-type-options')==='nosniff');
  check('frame protection',home.headers.get('x-frame-options')==='SAMEORIGIN');
  check('referrer policy',!!home.headers.get('referrer-policy'));
@@ -91,6 +101,8 @@ async function browse(profile){
     if(!route.endsWith('-policy/')&&!route.endsWith('-conditions/'))await page.locator('.concept-12-root[data-concept-ready=true]').waitFor({timeout:15000});
     await page.evaluate(()=>document.fonts.ready);
     await page.waitForTimeout(250);
+    const favicon=await page.locator('head link[rel="icon"]').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
+    assert(favicon.some(href=>href?.split('?')[0]==='/favicon.ico'),'Explicit favicon metadata missing');
     const metrics=await page.evaluate(()=>{
      const nav=performance.getEntriesByType('navigation')[0];
      const resources=performance.getEntriesByType('resource');

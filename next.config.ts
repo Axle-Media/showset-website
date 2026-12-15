@@ -22,6 +22,7 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   reactStrictMode: true,
   poweredByHeader: false,
+  compress: true,
   async redirects() {
     return [
       { source: '/', has: [{type:'host',value:'www\\.showset\\.co\\.za'}], destination: 'https://showset.co.za/', permanent: true },
@@ -34,6 +35,9 @@ const nextConfig: NextConfig = {
     return [
       { source: '/:path*', headers: [
         { key: 'X-Content-Type-Options', value: 'nosniff' },
+        // Enforce the already verified document restrictions; retain the full
+        // resource policy in report-only mode until live vendor traffic is verified.
+        { key: 'Content-Security-Policy', value: "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self' mailto:" },
         { key: 'Content-Security-Policy-Report-Only', value: csp },
         { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
