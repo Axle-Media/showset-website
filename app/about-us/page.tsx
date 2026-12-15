@@ -134,7 +134,7 @@ export default function AboutUsPage() {
           <div className="about-services">{services.map(s => <a key={s.href} className="about-service" href={s.href}><h3>{s.title}<span>.</span></h3><p>{s.body}</p><span className="about-text-link">Find out more <span aria-hidden="true">↗</span></span></a>)}</div>
         </div>
       </section>
-      <section className="about-section about-testimonial"><div className="about-inner"><blockquote data-nosnippet=""><p>“[A real client quote about working with the Showset founders.]”</p><cite>Client name and company to confirm</cite></blockquote></div></section>
+      <section className="about-section about-testimonial" data-nosnippet=""><div className="about-inner"><blockquote><p>“[A real client quote about working with the Showset founders.]”</p><cite>Client name and company to confirm</cite></blockquote></div></section>
       <div dangerouslySetInnerHTML={{ __html: closing }} />
     </main>
     <div dangerouslySetInnerHTML={{ __html: footer }} />
