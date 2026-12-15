@@ -86,7 +86,7 @@ export function templateBindings(page: PageData): Binding[] {
       { id: "home-hero-button", name: "Primary action", kind: "button", selector: ".hero-links .solid-link", sectionId: hero.id, field: "buttonLabel", content: true },
       { id: "home-hero-secondary", name: "Secondary action", kind: "button", selector: ".hero-links .text-arrow-link", sectionId: hero.id, field: "secondaryLabel", secondary: true, content: true },
     );
-    image("home-hero-image", "Hero photograph", "#hero-photo>img", hero.id);
+    image("home-hero-image", "Hero photograph", "#hero-photo img", hero.id);
     // All seven original Home chapters are selectable for native styling.
     // Only the standard-flow editorial ones permit new pattern/motion layers.
     const chapters=[
@@ -383,8 +383,16 @@ export function applyTemplateOverrides(
       target.dataset.builderNode = binding.id;
       if (binding.kind === "image") {
         const src = bindingContent(page, binding);
-        if (src.startsWith("asset:"))
-          (target as HTMLImageElement).src = urls[src.slice(6)] || "";
+        if (src.startsWith("asset:")) {
+          // Responsive public derivatives must not override a private original.
+          const image = target as HTMLImageElement;
+          const picture = image.parentElement;
+          if (picture?.hasAttribute("data-showset-picture"))
+            picture.replaceWith(image);
+          for (const attribute of ["srcset", "sizes", "width", "height", "data-image-placement"])
+            image.removeAttribute(attribute);
+          image.src = urls[src.slice(6)] || "";
+        }
         if (override?.alt !== undefined)
           (target as HTMLImageElement).alt = override.alt;
       }
