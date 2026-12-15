@@ -20,10 +20,11 @@ for (const [key, page] of Object.entries(pages)) {
   titles.add(finalTitle);
   if (key === 'home') {
     assert(finalTitle.length >= 50 && finalTitle.length <= 60, 'Homepage title must be concise and descriptive');
-    assert(/Cape Town/i.test(finalTitle) && /events/i.test(finalTitle) && /creative agency/i.test(finalTitle), 'Homepage title must describe agency and location');
+    assert(/South Africa/i.test(finalTitle) && /events/i.test(finalTitle) && /creative agency/i.test(finalTitle), 'Homepage title must describe agency and national reach');
   }
   assert(description.length >= 75 && description.length <= 300,
     `SEO description must be 75–300 characters: ${key} (${description.length})`);
+  if (['home','events-experiences','creative-design','digital-marketing','content-production','our-studio','our-work','contact'].includes(key)) assert(/South Africa/i.test(description)&&/internationally/i.test(description), `Missing national and international reach: ${key}`);
   assert(!description.includes('—'), `Unapproved em dash in SEO description: ${key}`);
 }
 console.log(`Validated SEO metadata and unique routes for ${Object.keys(pages).length} Showset pages.`);
