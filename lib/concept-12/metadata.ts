@@ -2,7 +2,7 @@ import type { PageData } from "@/lib/types";
 export const siteOrigin = "https://showset.co.za";
 export const organisation = siteOrigin + "/#organisation";
 export const serviceCatalog = siteOrigin + "/#services";
-export const siteDescription = "Showset is a Cape Town-based events and creative agency offering event management, branding, digital marketing and production across South Africa and internationally.";
+export const siteDescription = "Showset is a Cape Town events and creative agency for branding, digital marketing and production across South Africa and internationally.";
 // Our service reach is distinct from our physical base. Do not imply overseas offices.
 export const serviceAreas = [{"@type":"City",name:"Cape Town"},{"@type":"Country",name:"South Africa"},"Worldwide"];
 export function canonicalURL(route: string) {
