@@ -146,7 +146,9 @@ const styles = `
 .about-preview .about-team-note strong{font-weight:700}
 .about-preview .about-band{background:var(--navy)}
 .about-preview .about-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--about-grid-gap)}
-.about-preview .about-values>div{border-top:1px solid var(--teal);padding-top:var(--about-copy-gap)}
+.about-preview .about-values>div{position:relative;padding-top:calc(var(--about-copy-gap) + 1px)}
+.about-preview .about-values>div::before{content:"";position:absolute;top:0;left:0;width:85%;height:1px;background:var(--teal);pointer-events:none}
+@media(max-width:600px){.about-preview .about-values>div::before{left:50%;transform:translateX(-50%)}}
 .about-preview #main .about-values p{max-width:30ch;text-wrap:balance}
 @media(max-width:600px){.about-preview #main .about-values p{margin-inline:auto}}
 .about-preview .about-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:var(--about-grid-gap)}
