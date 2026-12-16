@@ -66,10 +66,12 @@ const out = process.env.SHOWSET_QA_OUTPUT || "qa-results/studio2",
       .click();
     await second.getByLabel("Headline", { exact: true }).waitFor();
     await p.getByRole("button", { name: "Pages", exact: true }).first().click();
-    await p
-      .getByRole("button", { name: /SHOWSET \| Events.*\/$/ })
-      .first()
-      .click();
+    // Identify Home by its canonical route, not a mutable SEO title.
+    const homePage = p.locator(".s2-page-list button").filter({
+      has: p.getByText("/", { exact: true }),
+    });
+    assert.equal(await homePage.count(), 1, "Home route must be uniquely selectable");
+    await homePage.click();
     await p
       .getByRole("button", { name: "Hero headline heading", exact: true })
       .click();
